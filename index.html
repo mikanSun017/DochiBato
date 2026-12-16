@@ -34,7 +34,7 @@
       user-select: none;
     }
 
-    input {
+    input, textarea {
       user-select: text;
     }
 
@@ -223,25 +223,6 @@
       transform: scale(0.94) translateY(2px);
     }
 
-    /* Rarity Badge Gradients */
-    .rarity-N   { background: linear-gradient(135deg, #64748b, #475569); color: #f8fafc; }
-    .rarity-R   { background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff; }
-    .rarity-SR  { background: linear-gradient(135deg, #9333ea, #c026d3); color: #ffffff; box-shadow: 0 0 12px rgba(192, 38, 211, 0.55); }
-    .rarity-SSR { background: linear-gradient(135deg, #f59e0b, #fde047, #d97706); color: #1e1b4b; box-shadow: 0 0 16px rgba(250, 204, 21, 0.7); }
-    .rarity-UR  {
-      background: linear-gradient(120deg, #ff0080, #f59e0b, #22c55e, #06b6d4, #8b5cf6);
-      background-size: 250% 250%;
-      animation: rainbowShift 2.5s linear infinite;
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
-      box-shadow: 0 0 18px rgba(236, 72, 153, 0.7);
-    }
-    @keyframes rainbowShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
     /* Heat Up Pulse */
     @keyframes heatPulse {
       0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(239, 68, 68, 0.7); }
@@ -266,121 +247,146 @@
   <!-- Floating World-Projected Damage Numbers Layer -->
   <div id="floating-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-30"></div>
 
-  <!-- Global Top-Right Sound Mute Button -->
-  <button id="mute-btn" type="button" title="サウンド切替"
-    class="fixed top-3 right-3 z-50 glass-panel rounded-full px-3 py-2 text-xs sm:text-sm font-bold text-slate-200 hover:text-white hover:border-sky-400/60 transition flex items-center gap-1.5">
+  <!-- Global Top-Right Sound Mute Button (Icon Only) -->
+  <button id="mute-btn" type="button" title="音 ON" aria-label="サウンド切替"
+    class="fixed top-3 right-3 z-50 glass-panel rounded-full w-10 h-10 text-base font-bold text-slate-200 hover:text-white hover:border-sky-400/60 transition flex items-center justify-center">
     <span id="mute-icon">🔊</span>
-    <span id="mute-label" class="hidden sm:inline">音 ON</span>
   </button>
 
-  <!-- ==================== 1. ENTRY SCREEN OVERLAY ==================== -->
-  <div id="entry-screen" class="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 pointer-events-none">
-    <div class="glass-panel rounded-3xl w-full max-w-3xl max-h-[94vh] overflow-y-auto thin-scroll p-4 sm:p-6 pointer-events-auto">
-      <!-- Title Header -->
-      <div class="text-center mb-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 text-[11px] sm:text-xs font-bold tracking-wider mb-1.5">
-          <span>純粋3Dタイポグラフィ格闘アリーナ</span>
-          <span class="opacity-50">|</span>
-          <span>1文字＝1立体パーツ</span>
-        </div>
-        <h1 class="font-display text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-sky-300 via-white to-rose-300 bg-clip-text text-transparent">
-          KOTODAMA BATTLER 3D
+  <!-- Tournament Digest Overlay -->
+  <div id="tournament-digest-overlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 pointer-events-none">
+    <div class="glass-panel w-full max-w-3xl rounded-3xl border-indigo-400/60 p-5 text-center">
+      <div id="tournament-digest-status" class="text-lg font-black text-white"></div>
+      <div id="tournament-digest-bracket" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 text-left text-[11px] text-slate-200"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. ENTRY SCREEN OVERLAY (COMPACT) ==================== -->
+  <div id="entry-screen" class="fixed inset-0 z-40 flex items-end sm:items-center justify-center p-3 sm:p-5 pointer-events-none">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[88vh] overflow-y-auto thin-scroll p-4 sm:p-5 pointer-events-auto">
+      <!-- Compact Title Header -->
+      <div class="text-center mb-3.5">
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-sky-300 via-white to-rose-300 bg-clip-text text-transparent">
+          どちバト!
         </h1>
-        <p class="text-xs sm:text-sm text-slate-300 mt-1">
-          「どっちでもいいよ」を<strong class="text-white">文字同士の物理バトル</strong>で強制決着！
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+          迷ったら、文字同士を戦わせて決めよう。
         </p>
       </div>
 
-      <!-- Two Word Inputs & Live Monochrome Barcodes -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-4">
-        <!-- Fighter A Card -->
-        <div class="rounded-2xl bg-slate-900/75 border border-sky-500/40 p-3.5 relative overflow-hidden">
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="input-a" class="text-xs font-black tracking-wider text-sky-400 flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
-              選択肢 A（BLUE SIDE）
-            </label>
-            <span id="preview-badge-a" class="text-[11px] font-bold px-2 py-0.5 rounded-full rarity-N">N</span>
-          </div>
-          <input id="input-a" type="text" maxlength="12" value="焼肉定食" placeholder="例: 焼肉定食"
-            class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-sky-400 focus:outline-none px-3.5 py-2.5 text-lg font-black text-white placeholder-slate-500 transition" />
-          <!-- Live Barcode Strip -->
-          <div class="mt-2.5 bg-white rounded-xl p-2 flex flex-col items-center">
-            <canvas id="barcode-a" width="240" height="38" class="w-full h-9 object-contain"></canvas>
-            <div class="w-full flex items-center justify-between text-[10px] font-mono font-bold text-slate-800 mt-0.5 px-1">
-              <span id="serial-a">KD-00000000</span>
-              <span id="preview-meta-a" class="text-sky-700 truncate ml-2">剛腕パワー型</span>
-            </div>
-          </div>
+      <!-- Simple Mode Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 mb-3.5 rounded-2xl bg-slate-900/90 border border-slate-700/70">
+        <button id="mode-tab-single" type="button"
+          class="py-2 rounded-xl text-xs sm:text-sm font-black transition bg-sky-500/25 text-sky-200 border border-sky-400/50">
+          2択バトル
+        </button>
+        <button id="mode-tab-tournament" type="button"
+          class="py-2 rounded-xl text-xs sm:text-sm font-black transition text-slate-400 hover:text-white border border-transparent">
+          3〜8択トーナメント
+        </button>
+      </div>
+
+      <!-- Single 2-Choice Inputs (Clean, No Barcodes) -->
+      <div id="single-entry-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3.5">
+        <div class="rounded-2xl bg-slate-900/75 border border-sky-500/45 p-2.5 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8] shrink-0"></span>
+          <input id="input-a" type="text" maxlength="12" value="焼肉定食" placeholder="選択肢 A"
+            class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-sky-400 focus:outline-none px-3 py-2 text-base sm:text-lg font-black text-white placeholder-slate-500 transition" />
         </div>
 
-        <!-- Fighter B Card -->
-        <div class="rounded-2xl bg-slate-900/75 border border-rose-500/40 p-3.5 relative overflow-hidden">
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="input-b" class="text-xs font-black tracking-wider text-rose-400 flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]"></span>
-              選択肢 B（RED SIDE）
-            </label>
-            <span id="preview-badge-b" class="text-[11px] font-bold px-2 py-0.5 rounded-full rarity-N">N</span>
-          </div>
-          <input id="input-b" type="text" maxlength="12" value="ひるね" placeholder="例: ひるね"
-            class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-400 focus:outline-none px-3.5 py-2.5 text-lg font-black text-white placeholder-slate-500 transition" />
-          <!-- Live Barcode Strip -->
-          <div class="mt-2.5 bg-white rounded-xl p-2 flex flex-col items-center">
-            <canvas id="barcode-b" width="240" height="38" class="w-full h-9 object-contain"></canvas>
-            <div class="w-full flex items-center justify-between text-[10px] font-mono font-bold text-slate-800 mt-0.5 px-1">
-              <span id="serial-b">KD-00000000</span>
-              <span id="preview-meta-b" class="text-rose-700 truncate ml-2">不屈タンク型</span>
-            </div>
-          </div>
+        <div class="rounded-2xl bg-slate-900/75 border border-rose-500/45 p-2.5 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185] shrink-0"></span>
+          <input id="input-b" type="text" maxlength="12" value="ひるね" placeholder="選択肢 B"
+            class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-400 focus:outline-none px-3 py-2 text-base sm:text-lg font-black text-white placeholder-slate-500 transition" />
         </div>
       </div>
 
-      <!-- Quick Presets -->
-      <div class="mb-4">
-        <div class="text-[11px] font-bold text-slate-400 mb-1.5">定番の迷いプリセット（タップで即セット）</div>
-        <div class="flex flex-wrap gap-1.5">
+      <div id="trait-row" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 -mt-1.5 mb-3.5 text-[11px] leading-snug" aria-live="polite">
+        <p id="trait-a" class="px-2 text-sky-200"></p>
+        <p id="trait-b" class="px-2 text-rose-200"></p>
+      </div>
+
+      <!-- Tournament Inputs -->
+      <div id="tournament-entry" class="hidden mb-3.5">
+        <div id="option-list" class="grid grid-cols-2 gap-2"></div>
+        <button id="add-option-btn" type="button" class="w-full mt-2 rounded-xl border border-dashed border-indigo-400/60 py-2 text-xs font-black text-indigo-200 disabled:opacity-40">＋ 候補を追加（最大8個）</button>
+        <textarea id="tournament-input" hidden rows="4"
+          class="w-full rounded-2xl bg-slate-950/90 border border-slate-700 focus:border-indigo-400 focus:outline-none px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500"
+          placeholder="候補を改行またはカンマ区切りで3〜8個入力">ラーメン
+カレー
+寿司
+焼肉
+パスタ
+うどん
+ハンバーガー
+牛丼</textarea>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+          <select id="tournament-padding" aria-label="枠の埋め方"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs font-bold text-slate-200">
+            <option value="chaos">刺客乱入</option>
+            <option value="rarity">高レア優先シード</option>
+            <option value="weak">低戦闘力シード</option>
+          </select>
+          <select id="tournament-pace" aria-label="進行テンポ"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs font-bold text-slate-200">
+            <option value="fast">全試合3D（高速）</option>
+            <option value="digest">決勝のみ3D</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end -mt-1.5 mb-2">
+        <button id="clear-inputs-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 border border-slate-600 hover:bg-slate-700">入力を全部消す</button>
+      </div>
+
+      <!-- Curated Compact Presets (Mode-Aware) -->
+      <div class="mb-3.5">
+        <div id="single-presets" class="flex flex-wrap items-center gap-1.5">
+          <button id="random-single-btn" type="button"
+            class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-xs font-black text-amber-200 transition">
+            🎲 おまかせ
+          </button>
           <button type="button" class="preset-btn px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" data-a="焼肉定食" data-b="ひるね">焼肉定食 vs ひるね</button>
-          <button type="button" class="preset-btn px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" data-a="確定申告！" data-b="15分だけ昼寝？">確定申告！ vs 15分だけ昼寝？</button>
           <button type="button" class="preset-btn px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" data-a="ラーメン" data-b="カレー">ラーメン vs カレー</button>
           <button type="button" class="preset-btn px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" data-a="サウナ" data-b="筋トレ">サウナ vs 筋トレ</button>
-          <button type="button" class="preset-btn px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" data-a="ゲームする" data-b="掃除する！">ゲームする vs 掃除する！</button>
+        </div>
+        <div id="tournament-presets" class="hidden flex flex-wrap items-center gap-1.5">
+          <button id="random-tournament-btn" type="button"
+            class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-xs font-black text-amber-200 transition">
+            🎲 おまかせ
+          </button>
+          <button type="button" class="tournament-preset-btn px-2.5 py-1.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700 text-xs font-bold text-indigo-100 transition" data-options="ラーメン|カレー|寿司|焼肉|パスタ|うどん|ハンバーガー|牛丼">ランチ8選</button>
+          <button type="button" class="tournament-preset-btn px-2.5 py-1.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700 text-xs font-bold text-indigo-100 transition" data-options="昼寝|ゲーム|散歩|カフェ|掃除|映画">休日6選</button>
+          <button type="button" class="tournament-preset-btn px-2.5 py-1.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-700 text-xs font-bold text-indigo-100 transition" data-options="おにぎり|カップ麺|弁当|サンドイッチ">コンビニ4選</button>
         </div>
       </div>
 
-      <!-- Controls Row: Daily Biorhythm Toggle + Start Button -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-800">
-        <label class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm text-slate-200 font-bold">
+      <!-- Controls Row -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-2.5 border-t border-slate-800">
+        <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-300 font-bold">
           <input id="daily-toggle" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
-          <span>日替わり調子（バイオリズム）を反映</span>
+          <span>日替わり調子</span>
         </label>
 
         <button id="start-battle-btn" type="button"
-          class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-black text-base sm:text-lg tracking-wider text-slate-950 bg-gradient-to-r from-sky-400 via-amber-300 to-rose-400 hover:brightness-110 active:scale-95 shadow-[0_0_30px_rgba(56,189,248,0.45)] transition">
-          ⚔️ バトル開始！（スキャン＆決闘）
+          class="w-full sm:w-auto px-8 py-3 rounded-2xl font-black text-base tracking-wider text-slate-950 bg-gradient-to-r from-sky-400 via-amber-300 to-rose-400 hover:brightness-110 active:scale-95 shadow-[0_0_28px_rgba(56,189,248,0.4)] transition">
+          ⚔️ バトル開始！
         </button>
       </div>
 
       <div id="entry-error" class="hidden mt-2 text-center text-xs font-bold text-rose-400"></div>
-      <div class="mt-2.5 text-center text-[11px] text-slate-400">
-        背景の3Dアリーナはドラッグで視点回転可能 ・ 記号（！／？／数字／ー／絵文字）で隠しパッシブ発動
-      </div>
     </div>
   </div>
 
-  <!-- ==================== 2. BATTLE HUD OVERLAY ==================== -->
-  <div id="battle-hud" class="fixed inset-0 z-30 pointer-events-none hidden flex-col justify-between p-2 sm:p-4">
-    <!-- TOP SLANTED FIGHTING-GAME HUD -->
-    <div id="top-hud-wrapper" class="w-full max-w-6xl mx-auto opacity-0">
-      <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-3">
+  <!-- ==================== 2. BATTLE HUD OVERLAY (MINIMALIST) ==================== -->
+  <div id="battle-hud" class="fixed inset-0 z-30 pointer-events-none hidden flex-col justify-between p-2.5 sm:p-4">
+    <!-- TOP SLANTED FIGHTING-GAME HUD (Name + HP + SP Only) -->
+    <div id="top-hud-wrapper" class="w-full max-w-5xl mx-auto opacity-0">
+      <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-3">
         <!-- LEFT FIGHTER (A) HUD -->
         <div class="flex flex-col gap-1">
-          <!-- Name + Badges -->
-          <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
-            <span id="hud-rarity-a" class="text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded rarity-N">N</span>
-            <span id="hud-name-a" class="text-sm sm:text-lg font-black text-white drop-shadow truncate max-w-[130px] sm:max-w-[220px]">焼肉定食</span>
-            <span id="hud-elem-a" class="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-600">熱血</span>
-            <span id="hud-cond-a" class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900/80 text-amber-300">好調</span>
+          <div class="flex items-center gap-1.5">
+            <span id="hud-name-a" class="text-sm sm:text-lg font-black text-white drop-shadow truncate max-w-[160px] sm:max-w-[260px]">焼肉定食</span>
           </div>
           <!-- HP Bar (Slanted) -->
           <div class="slant-left bg-slate-950/90 border-2 border-sky-400/70 rounded-md h-5 sm:h-6 relative overflow-hidden shadow-lg">
@@ -391,29 +397,16 @@
               <span id="cheer-hud-a" class="text-amber-300 hidden">📣 0</span>
             </div>
           </div>
-          <!-- ATB & SP Bars -->
-          <div class="grid grid-cols-2 gap-1.5">
-            <div class="bg-slate-950/85 border border-slate-700 rounded h-2.5 overflow-hidden relative" title="ATBゲージ">
-              <div id="atb-fill-a" class="h-full bg-emerald-400 transition-all duration-75" style="width:0%"></div>
-              <span class="absolute right-1 top-0 text-[8px] font-bold text-white/80 leading-[10px]">ATB</span>
-            </div>
-            <div class="bg-slate-950/85 border border-amber-500/50 rounded h-2.5 overflow-hidden relative" title="必殺SPゲージ">
-              <div id="sp-fill-a" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width:0%"></div>
-              <span id="sp-text-a" class="absolute right-1 top-0 text-[8px] font-black text-white leading-[10px]">SP 0%</span>
-            </div>
-          </div>
-          <!-- Compact Stat Plate + Passives -->
-          <div class="flex flex-wrap items-center gap-1 text-[10px] text-slate-200">
-            <span id="stats-plate-a" class="px-1.5 py-0.5 rounded bg-slate-900/80 border border-slate-700/80 font-mono">ATK 0 / SPD 0</span>
-            <span id="type-plate-a" class="px-1.5 py-0.5 rounded bg-sky-950/90 border border-sky-500/40 text-sky-300 font-bold">パワー</span>
-            <span id="passive-plate-a" class="flex flex-wrap gap-1"></span>
+          <!-- SP Bar -->
+          <div class="bg-slate-950/85 border border-amber-500/50 rounded h-2.5 overflow-hidden relative">
+            <div id="sp-fill-a" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width:0%"></div>
+            <span id="sp-text-a" class="absolute right-1.5 top-0 text-[8px] font-black text-white leading-[10px]">SP 0%</span>
           </div>
         </div>
 
         <!-- CENTER TIMER & HEAT-UP -->
         <div class="flex flex-col items-center justify-start pt-0.5 px-1 sm:px-2">
-          <div class="glass-panel rounded-xl px-2.5 sm:px-4 py-1 text-center border-slate-600/60">
-            <div class="text-[9px] font-bold text-slate-400 tracking-widest leading-none">TIME</div>
+          <div class="glass-panel rounded-xl px-2.5 sm:px-3.5 py-1 text-center border-slate-600/60">
             <div id="match-timer" class="font-display text-base sm:text-xl font-black text-white leading-tight">00.0</div>
           </div>
           <div id="heat-badge" class="hidden mt-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-red-600 to-orange-500 text-[10px] font-black text-white heat-badge whitespace-nowrap">
@@ -423,14 +416,10 @@
 
         <!-- RIGHT FIGHTER (B) HUD -->
         <div class="flex flex-col gap-1 items-end">
-          <!-- Name + Badges -->
-          <div class="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5">
-            <span id="hud-cond-b" class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900/80 text-amber-300">普通</span>
-            <span id="hud-elem-b" class="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-600">堅実</span>
-            <span id="hud-name-b" class="text-sm sm:text-lg font-black text-white drop-shadow truncate max-w-[130px] sm:max-w-[220px]">ひるね</span>
-            <span id="hud-rarity-b" class="text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded rarity-N">N</span>
+          <div class="flex items-center justify-end gap-1.5">
+            <span id="hud-name-b" class="text-sm sm:text-lg font-black text-white drop-shadow truncate max-w-[160px] sm:max-w-[260px]">ひるね</span>
           </div>
-          <!-- HP Bar (Slanted, drains from left so fills from right) -->
+          <!-- HP Bar (Slanted) -->
           <div class="slant-right w-full bg-slate-950/90 border-2 border-rose-400/70 rounded-md h-5 sm:h-6 relative overflow-hidden shadow-lg">
             <div id="hp-trail-b" class="absolute inset-y-0 right-0 bg-amber-400 transition-all duration-500" style="width:100%"></div>
             <div id="hp-fill-b" class="absolute inset-y-0 right-0 bg-gradient-to-l from-rose-500 to-pink-400 transition-all duration-150" style="width:100%"></div>
@@ -439,22 +428,10 @@
               <span id="hp-text-b">1500 / 1500</span>
             </div>
           </div>
-          <!-- ATB & SP Bars -->
-          <div class="grid grid-cols-2 gap-1.5 w-full">
-            <div class="bg-slate-950/85 border border-amber-500/50 rounded h-2.5 overflow-hidden relative" title="必殺SPゲージ">
-              <div id="sp-fill-b" class="h-full bg-gradient-to-l from-amber-500 to-yellow-300 ml-auto transition-all duration-150" style="width:0%"></div>
-              <span id="sp-text-b" class="absolute left-1 top-0 text-[8px] font-black text-white leading-[10px]">SP 0%</span>
-            </div>
-            <div class="bg-slate-950/85 border border-slate-700 rounded h-2.5 overflow-hidden relative" title="ATBゲージ">
-              <div id="atb-fill-b" class="h-full bg-emerald-400 ml-auto transition-all duration-75" style="width:0%"></div>
-              <span class="absolute left-1 top-0 text-[8px] font-bold text-white/80 leading-[10px]">ATB</span>
-            </div>
-          </div>
-          <!-- Compact Stat Plate + Passives -->
-          <div class="flex flex-wrap items-center justify-end gap-1 text-[10px] text-slate-200">
-            <span id="passive-plate-b" class="flex flex-wrap gap-1 justify-end"></span>
-            <span id="type-plate-b" class="px-1.5 py-0.5 rounded bg-rose-950/90 border border-rose-500/40 text-rose-300 font-bold">タンク</span>
-            <span id="stats-plate-b" class="px-1.5 py-0.5 rounded bg-slate-900/80 border border-slate-700/80 font-mono">ATK 0 / SPD 0</span>
+          <!-- SP Bar -->
+          <div class="w-full bg-slate-950/85 border border-amber-500/50 rounded h-2.5 overflow-hidden relative">
+            <div id="sp-fill-b" class="h-full bg-gradient-to-l from-amber-500 to-yellow-300 ml-auto transition-all duration-150" style="width:0%"></div>
+            <span id="sp-text-b" class="absolute left-1.5 top-0 text-[8px] font-black text-white leading-[10px]">SP 0%</span>
           </div>
         </div>
       </div>
@@ -462,47 +439,43 @@
 
     <!-- CENTER ANNOUNCEMENT / SPECIAL CUT-IN -->
     <div id="center-banner-wrap" class="w-full flex flex-col items-center justify-center pointer-events-none my-auto">
-      <!-- Intro FIGHT! Banner -->
       <div id="fight-banner" class="hidden font-display text-5xl sm:text-7xl font-black italic tracking-widest text-amber-300 drop-shadow-[0_0_25px_rgba(250,204,21,0.9)]">
         FIGHT!
       </div>
-      <!-- Full-width Special Move Cut-In -->
       <div id="special-cutin" class="hidden w-full py-3 sm:py-5 bg-gradient-to-r from-transparent via-slate-950/95 to-transparent border-y-2 border-amber-400/90 text-center shadow-[0_0_50px_rgba(0,0,0,0.9)]">
-        <div id="cutin-sub" class="text-xs sm:text-sm font-black tracking-widest text-amber-300 uppercase mb-0.5">SPECIAL MOVE — 剛腕パワー型</div>
-        <div id="cutin-title" class="text-2xl sm:text-4xl font-black text-white tracking-wide drop-shadow-[0_0_16px_rgba(250,204,21,0.85)]">極・焼肉定食クラッシャー</div>
+        <div id="cutin-sub" class="text-xs sm:text-sm font-black tracking-widest text-amber-300 uppercase mb-0.5">SPECIAL MOVE</div>
+        <div id="cutin-title" class="text-2xl sm:text-4xl font-black text-white tracking-wide drop-shadow-[0_0_16px_rgba(250,204,21,0.85)]">必殺技</div>
       </div>
-      <!-- Part Destruction Arcade Callout -->
       <div id="part-break-banner" class="hidden mt-2 px-5 py-2 rounded-2xl bg-gradient-to-r from-rose-700/95 via-red-600/95 to-orange-600/95 border-2 border-amber-300 shadow-[0_0_32px_rgba(244,63,94,0.85)] text-center">
-        <div id="part-break-text" class="text-base sm:text-2xl font-black text-white tracking-wide drop-shadow">💥 部位破壊！「定」が弾け飛んだ！</div>
+        <div id="part-break-text" class="text-base sm:text-2xl font-black text-white tracking-wide drop-shadow">💥 部位破壊！</div>
       </div>
     </div>
 
-    <!-- BOTTOM LIVE TICKER & CHEER / FAVORITISM BUTTONS -->
+    <!-- BOTTOM LIVE TICKER & CHEER BUTTONS -->
     <div class="w-full max-w-4xl mx-auto flex flex-col gap-2 pb-1">
-      <!-- Compact Live Battle Ticker -->
       <div class="glass-panel rounded-full px-4 py-1.5 text-center mx-auto max-w-xl w-full border-slate-700/70">
-        <span id="battle-ticker" class="text-xs sm:text-sm font-bold text-slate-100 truncate block">バーコードスキャン準備中…</span>
+        <span id="battle-ticker" class="text-xs sm:text-sm font-bold text-slate-100 truncate block">バトル準備中…</span>
       </div>
+      <button id="skip-match-btn" type="button" class="hidden pointer-events-auto self-center rounded-xl px-4 py-1.5 bg-amber-300 text-slate-950 text-xs font-black shadow-lg hover:bg-amber-200">
+        ⏩ 即決着
+      </button>
 
-      <!-- Cheer Buttons Row -->
+      <!-- Cheer Buttons Row (Clean Single-Line Label) -->
       <div id="cheer-bar" class="grid grid-cols-2 gap-2.5 sm:gap-4 pointer-events-auto opacity-40 transition-opacity">
         <button id="cheer-btn-a" type="button" disabled
-          class="cheer-btn rounded-2xl py-3 sm:py-3.5 px-3 sm:px-5 bg-gradient-to-b from-sky-500 to-blue-700 border-2 border-sky-300/80 shadow-[0_6px_22px_rgba(56,189,248,0.45)] text-white font-black flex flex-col items-center justify-center leading-tight">
+          class="cheer-btn rounded-2xl py-3.5 px-3 sm:px-5 bg-gradient-to-b from-sky-500 to-blue-700 border-2 border-sky-300/80 shadow-[0_6px_22px_rgba(56,189,248,0.45)] text-white font-black flex items-center justify-center">
           <span class="text-sm sm:text-base truncate max-w-full">📣 <span id="cheer-label-a">選択肢A</span> を応援！</span>
-          <span class="text-[10px] sm:text-xs font-bold text-sky-100/90 mt-0.5">連打でSP＋回復＋巨大化 <span class="hidden sm:inline opacity-75">[A / ←]</span></span>
         </button>
 
         <button id="cheer-btn-b" type="button" disabled
-          class="cheer-btn rounded-2xl py-3 sm:py-3.5 px-3 sm:px-5 bg-gradient-to-b from-rose-500 to-red-700 border-2 border-rose-300/80 shadow-[0_6px_22px_rgba(251,113,133,0.45)] text-white font-black flex flex-col items-center justify-center leading-tight">
+          class="cheer-btn rounded-2xl py-3.5 px-3 sm:px-5 bg-gradient-to-b from-rose-500 to-red-700 border-2 border-rose-300/80 shadow-[0_6px_22px_rgba(251,113,133,0.45)] text-white font-black flex items-center justify-center">
           <span class="text-sm sm:text-base truncate max-w-full">📣 <span id="cheer-label-b">選択肢B</span> を応援！</span>
-          <span class="text-[10px] sm:text-xs font-bold text-rose-100/90 mt-0.5">連打でSP＋回復＋巨大化 <span class="hidden sm:inline opacity-75">[L / →]</span></span>
         </button>
       </div>
     </div>
   </div>
 
   <!-- ==================== 3. WINNER STAMP & RESULT SCREEN ==================== -->
-  <!-- Floating Winner Stamp -->
   <div id="winner-stamp-overlay" class="fixed top-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none hidden text-center">
     <div class="winner-stamp inline-block px-6 py-1.5 rounded-xl border-4 border-amber-300 bg-slate-950/85 shadow-[0_0_40px_rgba(250,204,21,0.75)]">
       <div class="font-display text-3xl sm:text-5xl font-black tracking-widest text-amber-300">WINNER!</div>
@@ -512,96 +485,113 @@
   <!-- Toggle button to inspect shattered 3D letters -->
   <button id="peek-arena-btn" type="button"
     class="hidden fixed top-3 left-3 z-50 glass-panel rounded-full px-3.5 py-2 text-xs sm:text-sm font-bold text-amber-300 hover:text-white border-amber-400/40 transition">
-    👁️ 吹っ飛んだ3D現場を見る
+    👁️ 3Dを見る
   </button>
 
   <!-- Floating Bottom Toolbar during 3D Inspection Mode -->
-  <div id="inspect-toolbar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center justify-center gap-2.5 px-3 w-full max-w-lg pointer-events-auto">
+  <div id="inspect-toolbar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center gap-2.5 px-3 pointer-events-auto">
     <button id="resnap-poster-btn" type="button"
       class="px-5 py-3 rounded-2xl font-black text-xs sm:text-sm text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-300 to-sky-300 hover:brightness-110 active:scale-95 shadow-[0_0_26px_rgba(250,204,21,0.55)] transition">
-      📸 このアングルでポスターを撮り直す
+      📸 撮り直す
     </button>
     <button id="inspect-back-btn" type="button"
       class="glass-panel px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm text-white hover:border-sky-400/60 transition">
-      📋 リザルトへ戻る
+      戻る
     </button>
   </div>
 
-  <!-- True-Feelings Result Card -->
+  <!-- Result Card (Streamlined) -->
   <div id="result-screen" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-3 sm:p-5 pointer-events-none">
-    <div id="result-card" class="glass-panel rounded-3xl w-full max-w-xl max-h-[86vh] overflow-y-auto thin-scroll p-5 sm:p-6 pointer-events-auto border-amber-400/40">
+    <div id="result-card" class="glass-panel rounded-3xl w-full max-w-lg max-h-[84vh] overflow-y-auto thin-scroll p-5 pointer-events-auto border-amber-400/40">
       <!-- Winner Header -->
       <div class="text-center mb-3">
-        <div class="text-xs font-bold tracking-widest text-amber-300 uppercase">BATTLE SETTLED</div>
-        <h2 id="res-winner-name" class="text-3xl sm:text-4xl font-black text-white mt-0.5 drop-shadow-[0_0_16px_rgba(250,204,21,0.5)]">
+        <h2 id="res-winner-name" class="text-3xl sm:text-4xl font-black text-white drop-shadow-[0_0_16px_rgba(250,204,21,0.5)]">
           焼肉定食
         </h2>
         <div class="flex flex-wrap items-center justify-center gap-2 mt-2 text-xs font-bold text-slate-300">
-          <span class="px-2.5 py-1 rounded-full bg-slate-800/90">⏱ 決着: <strong id="res-duration" class="text-white">12.4秒</strong></span>
-          <span class="px-2.5 py-1 rounded-full bg-sky-950/90 text-sky-300">A応援: <strong id="res-cheer-a">0</strong>回</span>
-          <span class="px-2.5 py-1 rounded-full bg-rose-950/90 text-rose-300">B応援: <strong id="res-cheer-b">0</strong>回</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90">⏱ <strong id="res-duration" class="text-white">12.4秒</strong></span>
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-950/90 text-sky-300">A応援 <strong id="res-cheer-a">0</strong></span>
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-950/90 text-rose-300">B応援 <strong id="res-cheer-b">0</strong></span>
         </div>
-        <!-- Part-Break Summary Pill -->
         <div id="res-partbreak-row" class="hidden mt-2 flex flex-wrap items-center justify-center gap-1.5 text-xs">
-          <span class="px-2.5 py-1 rounded-full bg-rose-950/90 border border-rose-500/60 text-rose-200 font-bold" id="res-partbreak-text">💥 中盤で粉砕: 「定」</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-950/90 border border-rose-500/60 text-rose-200 font-bold" id="res-partbreak-text">💥 粉砕: 「定」</span>
         </div>
       </div>
 
-      <!-- True-Feelings Report ("勝因・本音レポート") -->
-      <div class="rounded-2xl bg-slate-900/90 border border-amber-400/45 p-3.5 mb-3.5 text-center">
-        <div class="text-[11px] font-black tracking-wider text-amber-300 mb-1">🔍 本音バレ鑑定レポート</div>
+      <!-- True-Feelings Report -->
+      <div class="rounded-2xl bg-slate-900/90 border border-amber-400/45 p-3 mb-3.5 text-center">
         <p id="res-honne-text" class="text-sm sm:text-base font-black text-white leading-snug">
-          純粋な文字の格の違いを見せつけた完全決着！
+          完全決着！
         </p>
       </div>
 
-      <!-- Rematch Provocation Box (No alert()/confirm()!) -->
-      <div id="rematch-challenge-box" class="hidden rounded-2xl bg-rose-950/90 border-2 border-rose-400/80 p-3.5 mb-3.5 text-center">
-        <p id="rematch-challenge-msg" class="text-xs sm:text-sm font-black text-rose-100 mb-2.5 leading-relaxed">
-          ⚠️ ちょっと待って！本当に再戦しますか？<br />実は「負けた方」を選びたいだけでは…？
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div id="feel-check" class="hidden mb-3.5 text-center">
+        <p class="text-xs font-bold text-slate-300 mb-2">この結果を見て、どう感じましたか？</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="feel-good-btn" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-500 py-2.5 text-sm font-black text-white">ホッとした</button>
+          <button id="feel-bad-btn" type="button" class="rounded-xl bg-rose-600 hover:bg-rose-500 py-2.5 text-sm font-black text-white">モヤッとした</button>
+        </div>
+      </div>
+
+      <!-- Tournament Panel -->
+      <div id="tournament-result-panel" class="hidden rounded-2xl bg-indigo-950/80 border border-indigo-400/50 p-3 mb-3.5">
+        <div id="tournament-progress" class="text-center text-xs font-black text-indigo-200 mb-2"></div>
+        <div id="tournament-bracket" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px] text-slate-200"></div>
+        <div id="tournament-plea" class="hidden mt-3 rounded-xl bg-rose-950 border border-rose-400 p-3 text-center">
+          <p id="tournament-plea-text" class="text-xs font-black text-rose-100 mb-2"></p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="tournament-plea-choose" type="button" class="rounded-lg bg-amber-300 px-3 py-2 text-xs font-black text-slate-950">敗者復活で決定</button>
+            <button id="tournament-plea-continue" type="button" class="rounded-lg bg-slate-700 px-3 py-2 text-xs font-black text-white">そのまま続行</button>
+          </div>
+        </div>
+        <button id="tournament-next-btn" type="button" class="hidden w-full mt-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 px-3 py-2.5 text-sm font-black text-white">次の試合へ ⚔️</button>
+        <div id="tournament-champion" class="hidden mt-2 text-center text-sm font-black text-amber-300">🏆 優勝！</div>
+      </div>
+
+      <!-- Rematch Provocation Box -->
+      <div id="rematch-challenge-box" class="hidden rounded-2xl bg-rose-950/90 border-2 border-rose-400/80 p-3 mb-3.5 text-center">
+        <p id="rematch-challenge-msg" class="text-xs sm:text-sm font-black text-rose-100 mb-2.5 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-2">
           <button id="confirm-rematch-btn" type="button"
-            class="py-2.5 px-3 rounded-xl font-black text-xs text-white bg-rose-600 hover:bg-rose-500 transition">
-            いいや、もう1回殴り合わせる！
+            class="py-2 px-3 rounded-xl font-black text-xs text-white bg-rose-600 hover:bg-rose-500 transition">
+            再戦する
           </button>
           <button id="admit-loser-btn" type="button"
-            class="py-2.5 px-3 rounded-xl font-black text-xs text-slate-950 bg-amber-300 hover:bg-amber-200 transition">
-            バレた…敗者を採用する！
+            class="py-2 px-3 rounded-xl font-black text-xs text-slate-950 bg-amber-300 hover:bg-amber-200 transition">
+            敗者にする
           </button>
         </div>
       </div>
 
       <!-- Final Decision Locked Box -->
-      <div id="final-decision-box" class="hidden rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 p-3.5 mb-3.5 text-center">
-        <div class="text-[11px] font-display font-black tracking-widest text-emerald-300">DECISION CONFIRMED</div>
-        <div id="final-decision-choice" class="text-xl sm:text-2xl font-black text-white mt-0.5">「焼肉定食」に決定！</div>
-        <p id="final-decision-msg" class="text-xs text-emerald-200 font-bold mt-1">迷いを断ち切って決着！</p>
+      <div id="final-decision-box" class="hidden rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 p-3 mb-3.5 text-center">
+        <div id="final-decision-choice" class="text-xl sm:text-2xl font-black text-white">「焼肉定食」に決定！</div>
+        <p id="final-decision-msg" class="text-xs text-emerald-200 font-bold mt-0.5">決着！</p>
       </div>
 
-      <!-- Primary Action Buttons -->
-      <div id="result-actions" class="flex flex-col gap-2.5">
+      <!-- Streamlined Action Buttons -->
+      <div id="result-actions" class="flex flex-col gap-2">
         <button id="decide-winner-btn" type="button"
-          class="w-full py-3.5 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-300 to-emerald-300 hover:brightness-110 active:scale-95 shadow-[0_0_24px_rgba(250,204,21,0.4)] transition">
-          🎉 これに決めた！（勝者を採用）
+          class="w-full py-3 rounded-2xl font-black text-base text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-300 to-emerald-300 hover:brightness-110 active:scale-95 shadow-[0_0_24px_rgba(250,204,21,0.4)] transition">
+          🎉 これに決めた！
         </button>
         <button id="open-poster-btn" type="button"
-          class="w-full py-3 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:brightness-110 active:scale-95 border border-purple-300/40 shadow-[0_0_20px_rgba(168,85,247,0.4)] transition">
-          🖼️ リザルトポスターを保存・シェア (1200×675)
+          class="w-full py-2.5 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:brightness-110 active:scale-95 border border-purple-300/40 shadow-[0_0_18px_rgba(168,85,247,0.35)] transition">
+          🖼️ 画像でシェア
         </button>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <button id="rematch-btn" type="button"
-            class="py-3 px-3 rounded-2xl font-black text-xs sm:text-sm text-white bg-slate-800/90 hover:bg-slate-700 border border-slate-600 transition">
-            🔄 もう1回やる
+            class="py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm text-white bg-slate-800/90 hover:bg-slate-700 border border-slate-600 transition">
+            🔄 もう一度
           </button>
           <button id="pick-loser-btn" type="button"
-            class="py-3 px-3 rounded-2xl font-black text-xs sm:text-sm text-rose-200 bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/60 transition">
-            🙋 納得いかないので敗者を選ぶ
+            class="py-2.5 px-3 rounded-2xl font-black text-xs sm:text-sm text-rose-200 bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/60 transition">
+            🙋 敗者にする
           </button>
         </div>
         <button id="back-entry-btn" type="button"
-          class="w-full py-2.5 rounded-xl font-bold text-xs text-slate-300 hover:text-white bg-slate-900/70 hover:bg-slate-800 border border-slate-700/70 transition">
-          ✏️ 別の言葉を入力して新しく対決する
+          class="w-full py-2 rounded-xl font-bold text-xs text-slate-300 hover:text-white bg-slate-900/70 hover:bg-slate-800 border border-slate-700/70 transition">
+          ✏️ 新しく入力
         </button>
       </div>
     </div>
@@ -609,39 +599,33 @@
 
   <!-- ==================== 4. SHAREABLE RESULT POSTER MODAL ==================== -->
   <div id="poster-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md">
-    <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[94vh] overflow-y-auto thin-scroll p-4 sm:p-6 border-purple-400/40">
+    <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[94vh] overflow-y-auto thin-scroll p-4 sm:p-5 border-purple-400/40">
       <div class="flex items-center justify-between mb-3">
-        <div>
-          <div class="text-[11px] font-black tracking-widest text-purple-300 uppercase">OFFICIAL VERDICT POSTER</div>
-          <h3 class="text-base sm:text-lg font-black text-white">シェア用リザルトポスター（1200×675px）</h3>
-        </div>
+        <h3 class="text-base sm:text-lg font-black text-white">シェア用リザルト画像</h3>
         <button id="close-poster-btn" type="button"
           class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-200 border border-slate-600 transition">
           ✕ 閉じる
         </button>
       </div>
 
-      <!-- 16:9 Offscreen-Rendered Poster Canvas -->
-      <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950 shadow-2xl mb-4">
+      <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950 shadow-2xl mb-3.5">
         <canvas id="poster-canvas" width="1200" height="675" class="w-full h-auto block"></canvas>
       </div>
 
-      <!-- Toast Feedback -->
       <div id="poster-toast" class="hidden mb-3 px-4 py-2 rounded-xl text-center text-xs sm:text-sm font-bold"></div>
 
-      <!-- Export Actions -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button id="download-poster-btn" type="button"
           class="py-3 px-4 rounded-2xl font-black text-xs sm:text-sm text-slate-950 bg-gradient-to-r from-amber-300 to-emerald-300 hover:brightness-110 transition shadow-lg">
-          💾 ポスター画像を保存 (PNG)
+          💾 画像を保存
         </button>
         <button id="copy-poster-btn" type="button"
           class="py-3 px-4 rounded-2xl font-black text-xs sm:text-sm text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:brightness-110 transition shadow-lg">
-          📋 画像をクリップボードにコピー
+          📋 コピー
         </button>
         <button id="poster-resnap-btn" type="button"
           class="py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm text-amber-200 bg-slate-800 hover:bg-slate-700 border border-amber-400/40 transition">
-          👁️ 別アングルで撮り直す
+          👁️ 撮り直す
         </button>
       </div>
     </div>
@@ -649,14 +633,14 @@
 
   <script>
     /* =========================================================================
-     * KOTODAMA BATTLER 3D — 純粋3Dタイポグラフィ決闘場 (Ver.2)
+     * どちバト! — 純粋3Dタイポグラフィ決闘場 (Clean UI Edition)
      * Complete Single-File Three.js + Web Audio + Deterministic Stat Battle App
      * ========================================================================= */
 
     'use strict';
 
     // -------------------------------------------------------------------------
-    // 1. DETERMINISTIC HASH (FNV-1a 32-bit), BARCODE & STAT ENGINE
+    // 1. DETERMINISTIC HASH (FNV-1a 32-bit) & STAT ENGINE
     // -------------------------------------------------------------------------
     function fnv1a32(str, salt = '') {
       const input = salt ? `${salt}::${str}` : str;
@@ -704,6 +688,27 @@
     ];
 
     const ELEMENTS = ['熱血', '堅実', 'クール'];
+
+    const RANDOM_SINGLE_PAIRS = [
+      ['焼肉定食', 'ひるね'],
+      ['確定申告！', '15分だけ昼寝？'],
+      ['ラーメン', 'カレー'],
+      ['サウナ', '筋トレ'],
+      ['ゲームする', '掃除する！'],
+      ['きのこの山', 'たけのこの里'],
+      ['朝風呂', '夜風呂'],
+      ['有給休暇', '残業代'],
+      ['カフェラテ', 'エナドリ！'],
+      ['映画館', '家でゴロゴロ']
+    ];
+
+    const RANDOM_TOURNAMENT_SETS = [
+      ['ラーメン', 'カレー', '寿司', '焼肉', 'パスタ', 'うどん', 'ハンバーガー', '牛丼'],
+      ['昼寝', 'ゲーム', '散歩', 'カフェ', '掃除', '映画'],
+      ['おにぎり', 'カップ麺', '弁当', 'サンドイッチ'],
+      ['焼き鳥', '居酒屋', 'イタリアン', '中華', 'ファミレス', '家飲み'],
+      ['沖縄', '北海道', '京都', '温泉', 'キャンプ', '家で寝る']
+    ];
 
     function getElementAdvantage(atkElem, defElem) {
       if (
@@ -804,7 +809,7 @@
       const elemIndex = fnv1a32(word, 'element') % 3;
       const element = ELEMENTS[elemIndex];
 
-      // Symbol Hidden Passives
+      // Symbol Hidden Passives (active in battle mechanics)
       const passives = [];
       if (hasBang)     passives.push({ key: 'bang',     name: '前のめり', desc: '初撃1.5倍 / 被ダメ+10%' });
       if (hasQuestion) passives.push({ key: 'question', name: '優柔不断ステップ', desc: '回避率18%' });
@@ -842,13 +847,9 @@
         specialName = prefix + specialName;
       }
 
-      const serialHex = fnv1a32(word, 'barcode').toString(16).toUpperCase().padStart(8, '0');
-
       return {
         word,
         chars,
-        serial: `KD-${serialHex}`,
-        barcodeSeed: fnv1a32(word, 'barcode'),
         rarity,
         condition,
         element,
@@ -866,42 +867,8 @@
       };
     }
 
-    /**
-     * Draws a crisp monochrome deterministic barcode onto a <canvas>.
-     */
-    function renderBarcode(canvas, seed) {
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#0f172a';
-
-      let s = seed || 0x12345678;
-      const nextBit = () => {
-        s ^= s << 13;
-        s ^= s >>> 17;
-        s ^= s << 5;
-        return (s >>> 0);
-      };
-
-      let x = 10;
-      const drawBar = (bw, tall = false) => {
-        ctx.fillRect(x, 2, bw, tall ? h - 2 : h - 7);
-        x += bw;
-      };
-      drawBar(2, true); x += 2; drawBar(2, true); x += 3;
-
-      while (x < w - 18) {
-        const r = nextBit();
-        const barW = 1 + (r % 4);
-        const gapW = 1 + ((r >>> 4) % 3);
-        if (x + barW > w - 18) break;
-        drawBar(barW, false);
-        x += gapW;
-      }
-      x = w - 15;
-      drawBar(2, true); x += 2; drawBar(2, true);
+    function tournamentEntryLabel(entry) {
+      return entry ? `${entry.isInvader ? '謎の刺客・' : ''}${entry.word}` : 'BYE';
     }
 
     // -------------------------------------------------------------------------
@@ -955,28 +922,26 @@
         }
       }
 
-      // (1) Barcode scan: square 2000->2600Hz double beep
-      playBarcodeScan() {
+      // UI tap chime
+      playTapChime() {
         this.init();
         if (!this.ctx || this.muted) return;
-        const now = this.ctx.currentTime;
-        [0, 0.14].forEach((offset) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(2000, now + offset);
-          osc.frequency.exponentialRampToValueAtTime(2600, now + offset + 0.08);
-          gain.gain.setValueAtTime(0.001, now + offset);
-          gain.gain.linearRampToValueAtTime(0.18, now + offset + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.095);
-          osc.connect(gain);
-          gain.connect(this.compressor);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.1);
-        });
+        const now = this.ctx.createOscillator ? this.ctx.currentTime : 0;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.06);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(this.compressor);
+        osc.start(now);
+        osc.stop(now + 0.085);
       }
 
-      // (2) HUD "バン！" slam: triangle 180->45Hz + filtered noise
+      // HUD "バン！" slam
       playHudSlam() {
         this.init();
         if (!this.ctx || this.muted) return;
@@ -1030,7 +995,7 @@
         osc.stop(now + 0.2);
       }
 
-      // (3) Normal hit / Crit hit: bandpass noise + sine kick
+      // Normal hit / Crit hit
       playHit(isCrit = false) {
         this.init();
         if (!this.ctx || this.muted) return;
@@ -1098,7 +1063,7 @@
         osc.stop(now + 0.17);
       }
 
-      // (4) Cheer escalating triangle chime: 523 * 2^(min(combo, 24)/12)
+      // Cheer escalating triangle chime
       playCheer(combo) {
         this.init();
         if (!this.ctx || this.muted) return;
@@ -1117,7 +1082,7 @@
         osc.stop(now + 0.17);
       }
 
-      // (5a) Special move sawtooth 660->1320Hz riser
+      // Special move riser
       playSpecialRiser() {
         this.init();
         if (!this.ctx || this.muted) return;
@@ -1141,7 +1106,7 @@
         osc.stop(now + 0.65);
       }
 
-      // (5b) Special move heavy sub-bass noise boom
+      // Special move heavy sub-bass noise boom
       playSpecialBoom() {
         this.init();
         if (!this.ctx || this.muted) return;
@@ -1177,7 +1142,7 @@
         }
       }
 
-      // (6) KO crash descending noise + square C5-E5-G5-C6 victory fanfare
+      // KO crash + victory fanfare
       playKOCrashAndFanfare() {
         this.init();
         if (!this.ctx || this.muted) return;
@@ -1252,7 +1217,7 @@
         osc.stop(now + 0.07);
       }
 
-      // (7) Mid-Battle Part Destruction: metallic crunch + shatter
+      // Mid-Battle Part Destruction
       playPartBreak() {
         this.init();
         if (!this.ctx || this.muted) return;
@@ -1292,7 +1257,7 @@
     const sound = new SoundEngine();
 
     // -------------------------------------------------------------------------
-    // 3. PURE 3D TYPOGRAPHY GEOMETRY & MATERIAL BUILDER (1 CHAR = 1 CUTOUT MESH)
+    // 3. PURE 3D TYPOGRAPHY GEOMETRY & MATERIAL BUILDER (UNCHANGED)
     // -------------------------------------------------------------------------
     const glyphCache = new Map();
 
@@ -1393,10 +1358,6 @@
       }
     }
 
-    /**
-     * Traces directed boundary edges (outer contours & inner holes) of a rasterized glyph
-     * and constructs a smooth, outward-normal 3D extruded side wall BufferGeometry.
-     */
     function buildCharGlyphData(char) {
       if (glyphCache.has(char)) return glyphCache.get(char);
 
@@ -1437,7 +1398,6 @@
         return solid[y * G + x] === 1;
       };
 
-      // Collect directed boundary edges with outward normals pointing away from solid pixels
       const edgeMap = new Map();
       const addEdge = (x0, y0, x1, y1) => {
         const key = y0 * (G + 1) + x0;
@@ -1452,14 +1412,13 @@
       for (let y = 0; y < G; y++) {
         for (let x = 0; x < G; x++) {
           if (!isSolid(x, y)) continue;
-          if (!isSolid(x, y - 1)) addEdge(x, y, x + 1, y);           // Top edge -> normal +Y
-          if (!isSolid(x + 1, y)) addEdge(x + 1, y, x + 1, y + 1);   // Right edge -> normal +X
-          if (!isSolid(x, y + 1)) addEdge(x + 1, y + 1, x, y + 1);   // Bottom edge -> normal -Y
-          if (!isSolid(x - 1, y)) addEdge(x, y + 1, x, y);           // Left edge -> normal -X
+          if (!isSolid(x, y - 1)) addEdge(x, y, x + 1, y);
+          if (!isSolid(x + 1, y)) addEdge(x + 1, y, x + 1, y + 1);
+          if (!isSolid(x, y + 1)) addEdge(x + 1, y + 1, x, y + 1);
+          if (!isSolid(x - 1, y)) addEdge(x, y + 1, x, y);
         }
       }
 
-      // Stitch directed edges into closed loops
       const loops = [];
       for (const list of edgeMap.values()) {
         for (const startEdge of list) {
@@ -1487,7 +1446,6 @@
         }
       }
 
-      // Apply 1 pass of Chaikin smoothing to soften pixel staircases into smooth curves
       const smoothLoop = (pts) => {
         const out = [];
         const n = pts.length;
@@ -1500,7 +1458,6 @@
         return out;
       };
 
-      // Build side-wall BufferGeometry in normalized unit size (width=1, height=1, depth=1)
       const positions = [];
       const normals = [];
       const indices = [];
@@ -1509,7 +1466,6 @@
       for (const rawLoop of loops) {
         const loop = smoothLoop(rawLoop);
         const n = loop.length;
-        // Convert grid coords to centered world coords
         const worldPts = loop.map(([gx, gy]) => [gx / G - 0.5, 0.5 - gy / G]);
 
         for (let i = 0; i < n; i++) {
@@ -1517,7 +1473,6 @@
           const curr = worldPts[i];
           const next = worldPts[(i + 1) % n];
 
-          // Segment outward normals: for edge (dx, dy), outward normal is (-dy, dx)
           const dx1 = curr[0] - prev[0], dy1 = curr[1] - prev[1];
           const len1 = Math.hypot(dx1, dy1) || 1;
           const dx2 = next[0] - curr[0], dy2 = next[1] - curr[1];
@@ -1529,7 +1484,6 @@
           nx /= nLen;
           ny /= nLen;
 
-          // Front vertex (+0.5 Z) & Back vertex (-0.5 Z)
           positions.push(curr[0], curr[1], 0.5);
           normals.push(nx, ny, 0);
 
@@ -1563,9 +1517,6 @@
       return result;
     }
 
-    /**
-     * Generates a crisp 256x256 alpha-cutout front/back face texture for a single character.
-     */
     function createCharFaceTexture(char, palette) {
       const S = 256;
       const c = document.createElement('canvas');
@@ -1582,7 +1533,6 @@
       if (isEmoji) {
         ctx.fillText(char, S / 2, S / 2 + S * 0.04);
       } else {
-        // Metallic / gradient face fill + bright bevel edge outline
         const grad = ctx.createLinearGradient(0, S * 0.14, 0, S * 0.88);
         grad.addColorStop(0, palette.faceTop);
         grad.addColorStop(1, palette.faceBot);
@@ -1601,16 +1551,12 @@
       return tex;
     }
 
-    /**
-     * Builds ONE independent pure-3D extruded character mesh unit (no background plate!).
-     */
     function createPure3DCharUnit(char, palette, charSize, extrudeDepth) {
       const { sideGeo, normWidth } = buildCharGlyphData(char);
       const faceTex = createCharFaceTexture(char, palette);
 
       const group = new THREE.Group();
 
-      // Front & Back crisp alpha-cutout planes
       const planeGeo = new THREE.PlaneGeometry(charSize, charSize);
       const faceMat = new THREE.MeshStandardMaterial({
         map: faceTex,
@@ -1631,7 +1577,6 @@
       backMesh.rotation.y = Math.PI;
       group.add(backMesh);
 
-      // True extruded 3D side wall mesh (outer contour + inner kanji holes!)
       const sideMat = new THREE.MeshStandardMaterial({
         color: palette.sideHex,
         metalness: palette.metalness,
@@ -1656,7 +1601,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 4. THREE.JS ARENA, FIGHTER 3D MODELS, EFFECTS & PHYSICS MANAGER
+    // 4. THREE.JS ARENA, FIGHTER 3D MODELS, EFFECTS & PHYSICS MANAGER (UNCHANGED)
     // -------------------------------------------------------------------------
     const canvas = document.getElementById('arena-canvas');
     const renderer = new THREE.WebGLRenderer({
@@ -1677,7 +1622,6 @@
     const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 140);
     camera.position.set(0, 5.4, 15.8);
 
-    // --- Studio + Rim Lighting for Pure 3D Typography Readability ---
     const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.9);
     scene.add(hemiLight);
 
@@ -1697,11 +1641,9 @@
     topGoldLight.position.set(0, 10, 2);
     scene.add(topGoldLight);
 
-    // --- Circular Cyber Battle Arena ---
     function createArenaEnvironment() {
       const arenaGroup = new THREE.Group();
 
-      // Main circular stage floor
       const floorGeo = new THREE.CylinderGeometry(13.2, 13.8, 0.5, 64);
       const floorMat = new THREE.MeshStandardMaterial({
         color: 0x0b1224,
@@ -1712,7 +1654,6 @@
       floorMesh.position.y = -0.25;
       arenaGroup.add(floorMesh);
 
-      // Glowing concentric neon rings
       const ringSpecs = [
         { r: 12.9, tube: 0.09, color: 0x38bdf8, opacity: 0.85 },
         { r: 9.2,  tube: 0.04, color: 0x6366f1, opacity: 0.45 },
@@ -1732,7 +1673,6 @@
         arenaGroup.add(ring);
       });
 
-      // Radial floor grid lines
       const gridMat = new THREE.LineBasicMaterial({ color: 0x1e3a5f, transparent: true, opacity: 0.42 });
       const linePts = [];
       for (let i = 0; i < 16; i++) {
@@ -1743,7 +1683,6 @@
       const radialGeo = new THREE.BufferGeometry().setFromPoints(linePts);
       arenaGroup.add(new THREE.LineSegments(radialGeo, gridMat));
 
-      // Center duel divider line
       const divGeo = new THREE.PlaneGeometry(0.12, 24.5);
       const divMat = new THREE.MeshBasicMaterial({
         color: 0x38bdf8,
@@ -1756,7 +1695,6 @@
       divMesh.position.y = 0.018;
       arenaGroup.add(divMesh);
 
-      // Ambient floating light motes
       const moteCount = 120;
       const motePos = new Float32Array(moteCount * 3);
       for (let i = 0; i < moteCount; i++) {
@@ -1783,7 +1721,6 @@
 
     const arenaMotes = createArenaEnvironment();
 
-    // Soft radial contact shadow texture
     function createShadowTexture() {
       const c = document.createElement('canvas');
       c.width = 64;
@@ -1798,26 +1735,6 @@
     }
     const sharedShadowTex = createShadowTexture();
 
-    // Red Barcode Scan Laser Beam Mesh (used during 2.2s intro)
-    const scanLaserGroup = new THREE.Group();
-    const laserPlaneGeo = new THREE.PlaneGeometry(16, 0.22);
-    const laserMat = new THREE.MeshBasicMaterial({
-      color: 0xff2a55,
-      transparent: true,
-      opacity: 0.85,
-      side: THREE.DoubleSide
-    });
-    const scanLaserMesh = new THREE.Mesh(laserPlaneGeo, laserMat);
-    scanLaserGroup.add(scanLaserMesh);
-    const laserGlowMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(16, 0.95),
-      new THREE.MeshBasicMaterial({ color: 0xff2a55, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
-    );
-    scanLaserGroup.add(laserGlowMesh);
-    scanLaserGroup.visible = false;
-    scene.add(scanLaserGroup);
-
-    // --- Transient 3D VFX Pools (Particles, Shockwaves, KO Debris, Afterimages) ---
     const transientParticles = [];
     const transientRings = [];
     const transientDebris = [];
@@ -1938,7 +1855,6 @@
     }
 
     function updateTransientVFX(dt) {
-      // Particles
       for (let i = transientParticles.length - 1; i >= 0; i--) {
         const p = transientParticles[i];
         p.life -= dt;
@@ -1959,7 +1875,6 @@
         p.mat.opacity = Math.max(0, p.life / p.maxLife);
       }
 
-      // Shockwave rings
       for (let i = transientRings.length - 1; i >= 0; i--) {
         const r = transientRings[i];
         r.elapsed += dt;
@@ -1976,7 +1891,6 @@
         r.mat.opacity = 0.9 * (1 - p);
       }
 
-      // KO Debris cubes with floor bounce
       for (let i = transientDebris.length - 1; i >= 0; i--) {
         const d = transientDebris[i];
         d.life -= dt;
@@ -2000,7 +1914,6 @@
         }
       }
 
-      // Speed afterimages
       for (let i = transientAfterimages.length - 1; i >= 0; i--) {
         const a = transientAfterimages[i];
         a.life -= dt;
@@ -2038,11 +1951,10 @@
       }
     }
 
-    // --- 3D Fighter Model (Composed of 1 Independent Pure-3D Unit per Character) ---
     class Fighter3DModel {
       constructor(profile, sideIndex) {
         this.profile = profile;
-        this.sideIndex = sideIndex; // 0: Left (-X), 1: Right (+X)
+        this.sideIndex = sideIndex;
         this.dir = sideIndex === 0 ? 1 : -1;
         this.palette = getRarityPalette(profile.rarity.key, sideIndex);
         this.homePos = new THREE.Vector3(sideIndex === 0 ? -4.35 : 4.35, 0, 0);
@@ -2053,7 +1965,6 @@
         this.units = [];
         this.auraRing = null;
 
-        // Dynamic combat / visual states
         this.cheerScale = 1.0;
         this.targetCheerScale = 1.0;
         this.flashTimer = 0;
@@ -2062,7 +1973,6 @@
         this.dropProgress = 1.0;
         this.customPoseActive = false;
 
-        // Standard lunge & recoil animation state
         this.lungeTimer = 0;
         this.lungeDuration = 0.46;
         this.recoilTimer = 0;
@@ -2073,12 +1983,10 @@
       _buildUnits() {
         const chars = this.profile.chars;
         const count = chars.length;
-        // Scale down gracefully for long words so both sides stay cleanly framed
         const charSize = count <= 3 ? 1.82 : count <= 5 ? 1.52 : count <= 8 ? 1.24 : 1.02;
         const extrudeDepth = charSize * 0.28;
         const formationYaw = this.sideIndex === 0 ? 0.14 : -0.14;
 
-        // Pre-build units to measure proportional widths
         const built = chars.map((ch) => createPure3DCharUnit(ch, this.palette, charSize, extrudeDepth));
         const spacings = built.map((b) => b.normWidth * charSize * 1.06);
         const totalSpan = spacings.reduce((acc, w) => acc + w, 0);
@@ -2092,7 +2000,6 @@
           const localX = cursorX + w / 2;
           cursorX += w;
 
-          // Slight arc curvature along Z for cinematic depth
           const localZ = Math.abs(localX) * 0.08 * (this.sideIndex === 0 ? 1 : -1);
           const basePos = new THREE.Vector3(this.homePos.x + localX, baseY, this.homePos.z + localZ);
 
@@ -2100,7 +2007,6 @@
           b.group.rotation.y = formationYaw;
           this.root.add(b.group);
 
-          // Ground contact shadow per letter
           const shadowGeo = new THREE.PlaneGeometry(charSize * 1.15, charSize * 0.85);
           const shadowMat = new THREE.MeshBasicMaterial({
             map: sharedShadowTex,
@@ -2127,7 +2033,6 @@
             halfHeight: charSize * 0.5,
             basePos,
             baseYaw: formationYaw,
-            // Part-destruction & KO physics state
             broken: false,
             vel: new THREE.Vector3(),
             angVel: new THREE.Vector3(),
@@ -2136,7 +2041,6 @@
           });
         }
 
-        // SSR / UR Rotating Aura Ring at base
         if (this.palette.aura) {
           const ringGeo = new THREE.TorusGeometry(Math.max(1.8, totalSpan * 0.54), 0.055, 10, 48);
           const ringMat = new THREE.MeshBasicMaterial({
@@ -2181,10 +2085,23 @@
         this.targetCheerScale = Math.min(1.35, 1.0 + cheers * 0.015);
       }
 
-      /**
-       * Mid-Battle Part Destruction: snaps off ONE intact character (prioritizing
-       * punctuation or inner/trailing characters) and launches it onto the floor!
-       */
+      setTournamentWins(wins) {
+        this.setCheerCount(wins * 4);
+        if (wins <= 0 || this.auraRing) return;
+        const xs = this.units.map((unit) => unit.basePos.x);
+        const radius = Math.max(1.8, (Math.max(...xs) - Math.min(...xs)) * 0.62);
+        const ringGeo = new THREE.TorusGeometry(radius, 0.055, 10, 48);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: this.palette.accentHex,
+          transparent: true,
+          opacity: 0.72
+        });
+        this.auraRing = new THREE.Mesh(ringGeo, ringMat);
+        this.auraRing.rotation.x = Math.PI / 2;
+        this.auraRing.position.set(this.homePos.x, 0.12, this.homePos.z);
+        this.root.add(this.auraRing);
+      }
+
       breakOnePart(attackerPos) {
         const intact = this.getIntactUnits();
         if (intact.length <= 1) {
@@ -2194,9 +2111,7 @@
           return null;
         }
 
-        // Priority 1: Punctuation (!, ！, ?, ？)
         let targetUnit = intact.find((u) => /[!！?？]/.test(u.char));
-        // Priority 2: Inner or trailing character
         if (!targetUnit) {
           const nonLeading = intact.filter((u) => u.index > 0);
           const pool = nonLeading.length ? nonLeading : intact;
@@ -2233,9 +2148,6 @@
         return targetUnit.char;
       }
 
-      /**
-       * Explodes all remaining intact character units physically across the 3D arena!
-       */
       shatterKO(attackerPos) {
         if (this.isShattered) return;
         this.isShattered = true;
@@ -2357,7 +2269,6 @@
           if (rainbowColor) this.auraRing.material.color.copy(rainbowColor);
         }
 
-        // Physics update for any broken units (mid-battle part breaks OR full KO shatter)
         for (const u of this.units) {
           if (u.broken) {
             this._updateBrokenUnitPhysics(u, dt);
@@ -2370,7 +2281,6 @@
 
         if (this.isShattered) return;
 
-        // Standard idle wave + attack lunge + hit recoil for INTACT units
         if (!this.customPoseActive) {
           let lungeProgress = 0;
           if (this.lungeTimer > 0) {
@@ -2447,10 +2357,10 @@
     }
 
     // -------------------------------------------------------------------------
-    // 5. CAMERA CONTROLLER (ORBIT + CINEMATIC TRACKS + DAMPED SHAKE)
+    // 5. CAMERA CONTROLLER (UNCHANGED)
     // -------------------------------------------------------------------------
     const camCtrl = {
-      mode: 'orbit', // 'orbit' | 'cinematic'
+      mode: 'orbit',
       orbitAzimuth: 0,
       orbitPolar: 0.30,
       orbitDistBonus: 0,
@@ -2470,7 +2380,6 @@
 
       getBaseDistance() {
         const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-        // Pull camera back on portrait mobile screens so both words fit comfortably
         return aspect < 0.85 ? 22.5 : aspect < 1.25 ? 18.2 : 15.6;
       },
 
@@ -2528,7 +2437,6 @@
       }
     };
 
-    // Orbit Drag & Wheel Controls on Canvas
     canvas.addEventListener('pointerdown', (e) => {
       if (battleState.phase === 'entry' || battleState.phase === 'result') {
         camCtrl.dragging = true;
@@ -2559,7 +2467,7 @@
     // 6. BATTLE STATE, DOM REFERENCES & UI HELPERS
     // -------------------------------------------------------------------------
     const battleState = {
-      phase: 'entry', // 'entry' | 'intro' | 'battle' | 'ko' | 'result'
+      phase: 'entry',
       fighters: [null, null],
       turnCount: 0,
       matchTime: 0,
@@ -2572,11 +2480,15 @@
       koShatterDone: false,
       koSnapshotTaken: false,
       koSnapshotDataUrl: null,
-      decisionState: 'none', // 'none' | 'winner' | 'loser'
+      decisionState: 'none',
       winnerIdx: 0,
       loserIdx: 1,
-      rematchWarned: false
+      rematchWarned: false,
+      tournament: null
     };
+
+    let currentEntryMode = 'single'; // 'single' | 'tournament'
+    let tournament = null;
 
     const dom = {
       flashOverlay: document.getElementById('flash-overlay'),
@@ -2584,30 +2496,27 @@
       confettiCanvas: document.getElementById('confetti-canvas'),
 
       entryScreen: document.getElementById('entry-screen'),
+      modeTabSingle: document.getElementById('mode-tab-single'),
+      modeTabTournament: document.getElementById('mode-tab-tournament'),
+      singleEntryFields: document.getElementById('single-entry-fields'),
+      tournamentEntry: document.getElementById('tournament-entry'),
+      singlePresets: document.getElementById('single-presets'),
+      tournamentPresets: document.getElementById('tournament-presets'),
+      randomSingleBtn: document.getElementById('random-single-btn'),
+      randomTournamentBtn: document.getElementById('random-tournament-btn'),
       inputA: document.getElementById('input-a'),
       inputB: document.getElementById('input-b'),
-      barcodeA: document.getElementById('barcode-a'),
-      barcodeB: document.getElementById('barcode-b'),
-      serialA: document.getElementById('serial-a'),
-      serialB: document.getElementById('serial-b'),
-      previewBadgeA: document.getElementById('preview-badge-a'),
-      previewBadgeB: document.getElementById('preview-badge-b'),
-      previewMetaA: document.getElementById('preview-meta-a'),
-      previewMetaB: document.getElementById('preview-meta-b'),
+      tournamentInput: document.getElementById('tournament-input'),
+      tournamentPadding: document.getElementById('tournament-padding'),
+      tournamentPace: document.getElementById('tournament-pace'),
       dailyToggle: document.getElementById('daily-toggle'),
       startBattleBtn: document.getElementById('start-battle-btn'),
       entryError: document.getElementById('entry-error'),
 
       battleHud: document.getElementById('battle-hud'),
       topHudWrapper: document.getElementById('top-hud-wrapper'),
-      hudRarityA: document.getElementById('hud-rarity-a'),
-      hudRarityB: document.getElementById('hud-rarity-b'),
       hudNameA: document.getElementById('hud-name-a'),
       hudNameB: document.getElementById('hud-name-b'),
-      hudElemA: document.getElementById('hud-elem-a'),
-      hudElemB: document.getElementById('hud-elem-b'),
-      hudCondA: document.getElementById('hud-cond-a'),
-      hudCondB: document.getElementById('hud-cond-b'),
       hpTrailA: document.getElementById('hp-trail-a'),
       hpTrailB: document.getElementById('hp-trail-b'),
       hpFillA: document.getElementById('hp-fill-a'),
@@ -2616,18 +2525,10 @@
       hpTextB: document.getElementById('hp-text-b'),
       cheerHudA: document.getElementById('cheer-hud-a'),
       cheerHudB: document.getElementById('cheer-hud-b'),
-      atbFillA: document.getElementById('atb-fill-a'),
-      atbFillB: document.getElementById('atb-fill-b'),
       spFillA: document.getElementById('sp-fill-a'),
       spFillB: document.getElementById('sp-fill-b'),
       spTextA: document.getElementById('sp-text-a'),
       spTextB: document.getElementById('sp-text-b'),
-      statsPlateA: document.getElementById('stats-plate-a'),
-      statsPlateB: document.getElementById('stats-plate-b'),
-      typePlateA: document.getElementById('type-plate-a'),
-      typePlateB: document.getElementById('type-plate-b'),
-      passivePlateA: document.getElementById('passive-plate-a'),
-      passivePlateB: document.getElementById('passive-plate-b'),
       matchTimer: document.getElementById('match-timer'),
       heatBadge: document.getElementById('heat-badge'),
 
@@ -2643,6 +2544,7 @@
       cheerBtnB: document.getElementById('cheer-btn-b'),
       cheerLabelA: document.getElementById('cheer-label-a'),
       cheerLabelB: document.getElementById('cheer-label-b'),
+      skipMatchBtn: document.getElementById('skip-match-btn'),
 
       winnerStamp: document.getElementById('winner-stamp-overlay'),
       peekArenaBtn: document.getElementById('peek-arena-btn'),
@@ -2658,6 +2560,18 @@
       resPartbreakRow: document.getElementById('res-partbreak-row'),
       resPartbreakText: document.getElementById('res-partbreak-text'),
       resHonneText: document.getElementById('res-honne-text'),
+      tournamentResultPanel: document.getElementById('tournament-result-panel'),
+      tournamentProgress: document.getElementById('tournament-progress'),
+      tournamentBracket: document.getElementById('tournament-bracket'),
+      tournamentPlea: document.getElementById('tournament-plea'),
+      tournamentPleaText: document.getElementById('tournament-plea-text'),
+      tournamentPleaChoose: document.getElementById('tournament-plea-choose'),
+      tournamentPleaContinue: document.getElementById('tournament-plea-continue'),
+      tournamentNextBtn: document.getElementById('tournament-next-btn'),
+      tournamentChampion: document.getElementById('tournament-champion'),
+      tournamentDigestOverlay: document.getElementById('tournament-digest-overlay'),
+      tournamentDigestStatus: document.getElementById('tournament-digest-status'),
+      tournamentDigestBracket: document.getElementById('tournament-digest-bracket'),
       rematchChallengeBox: document.getElementById('rematch-challenge-box'),
       rematchChallengeMsg: document.getElementById('rematch-challenge-msg'),
       finalDecisionBox: document.getElementById('final-decision-box'),
@@ -2680,8 +2594,7 @@
       posterResnapBtn: document.getElementById('poster-resnap-btn'),
 
       muteBtn: document.getElementById('mute-btn'),
-      muteIcon: document.getElementById('mute-icon'),
-      muteLabel: document.getElementById('mute-label')
+      muteIcon: document.getElementById('mute-icon')
     };
 
     function triggerScreenFlash() {
@@ -2692,6 +2605,83 @@
 
     function setTicker(msg) {
       dom.ticker.textContent = msg;
+    }
+
+    function tournamentStrength(profile) {
+      return profile.maxHp * 0.001 + profile.atk * 0.012 + profile.spd * 0.018;
+    }
+
+    function getTournamentScore(entry) {
+      const profile = buildFighterProfile(entry.word, dom.dailyToggle.checked);
+      return tournamentStrength(profile) + (fnv1a32(entry.word, 'tournament_seed') % 1000) / 100000;
+    }
+
+    function getDisplayedTournamentProfile(entry) {
+      const profile = buildFighterProfile(entry.word, dom.dailyToggle.checked);
+      if (!entry.brokenIndices.length) return profile;
+      const originalChars = Array.from(entry.word);
+      const missing = new Set(entry.brokenIndices);
+      const remaining = originalChars.filter((_, index) => !missing.has(index));
+      if (!remaining.length) remaining.push(originalChars[originalChars.length - 1] || '？');
+      profile.word = originalChars.map((char, index) => missing.has(index) ? ' ' : char).join('').trim();
+      profile.chars = remaining;
+      return profile;
+    }
+
+    function renderTournamentBracket(target = dom.tournamentBracket) {
+      if (!tournament) return;
+      target.replaceChildren();
+      const rounds = Math.ceil(Math.log2(tournament.bracketSize));
+      for (let round = 1; round <= rounds; round++) {
+        const column = document.createElement('div');
+        column.className = 'rounded-xl bg-slate-950/60 p-2';
+        const heading = document.createElement('div');
+        heading.className = 'font-black text-indigo-300 mb-1';
+        heading.textContent = round === rounds ? '決勝' : round === rounds - 1 ? '準決勝' : `${round}回戦`;
+        column.appendChild(heading);
+        const matches = tournament.history.filter((match) => match.round === round);
+        if (!matches.length) {
+          const waiting = document.createElement('div');
+          waiting.className = 'text-slate-500';
+          waiting.textContent = '対戦待ち…';
+          column.appendChild(waiting);
+        } else {
+          matches.forEach((match) => {
+            const row = document.createElement('div');
+            row.className = 'border-t border-slate-700/70 py-1 leading-relaxed';
+            row.textContent = `${match.winner === match.a ? '👑' : '　'}${match.a} vs ${match.b}`;
+            column.appendChild(row);
+          });
+        }
+        target.appendChild(column);
+      }
+    }
+
+    function renderTournamentResultControls(match, loserEntry) {
+      if (!tournament) {
+        dom.tournamentResultPanel.classList.add('hidden');
+        return;
+      }
+      dom.tournamentResultPanel.classList.remove('hidden');
+      dom.tournamentPlea.classList.add('hidden');
+      dom.tournamentNextBtn.classList.add('hidden');
+      dom.tournamentChampion.classList.add('hidden');
+      renderTournamentBracket();
+      const champion = tournament.champion;
+      const completedMatches = tournament.history.filter((item) => !item.bye).length;
+      dom.tournamentProgress.textContent = `${completedMatches} / ${tournament.totalMatches} 試合`;
+      if (champion) {
+        dom.tournamentChampion.textContent = `🏆 優勝：「${champion.word}」`;
+        dom.tournamentChampion.classList.remove('hidden');
+      } else {
+        dom.tournamentNextBtn.classList.remove('hidden');
+        if (loserEntry && match.loserCheerCount >= 5) {
+          dom.tournamentPleaText.textContent = `「${loserEntry.word}」を${match.loserCheerCount}回も応援していましたよね？敗者復活して決めますか？`;
+          dom.tournamentPlea.classList.remove('hidden');
+          dom.tournamentNextBtn.classList.add('hidden');
+          tournament.pendingPlea = loserEntry;
+        }
+      }
     }
 
     function spawnFloatingWorldText(worldPos, text, color = '#ffffff', fontSizePx = 28) {
@@ -2734,21 +2724,33 @@
     let previewRebuildTimer = null;
     function updateEntryPreviews(immediate3D = false) {
       const useDaily = dom.dailyToggle.checked;
-      const pA = buildFighterProfile(dom.inputA.value || '焼肉定食', useDaily);
-      const pB = buildFighterProfile(dom.inputB.value || 'ひるね', useDaily);
+      let wordA = dom.inputA.value || '焼肉定食';
+      let wordB = dom.inputB.value || 'ひるね';
+      if (currentEntryMode === 'tournament') {
+        const opts = parseTournamentOptions();
+        if (opts.length >= 2) {
+          wordA = opts[0];
+          wordB = opts[1];
+        }
+      }
+      const pA = buildFighterProfile(wordA, useDaily);
+      const pB = buildFighterProfile(wordB, useDaily);
 
-      renderBarcode(dom.barcodeA, pA.barcodeSeed);
-      renderBarcode(dom.barcodeB, pB.barcodeSeed);
-      dom.serialA.textContent = pA.serial;
-      dom.serialB.textContent = pB.serial;
-
-      dom.previewBadgeA.textContent = pA.rarity.label;
-      dom.previewBadgeA.className = `text-[11px] font-bold px-2 py-0.5 rounded-full rarity-${pA.rarity.key}`;
-      dom.previewBadgeB.textContent = pB.rarity.label;
-      dom.previewBadgeB.className = `text-[11px] font-bold px-2 py-0.5 rounded-full rarity-${pB.rarity.key}`;
-
-      dom.previewMetaA.textContent = `${pA.element}・${pA.combatType}`;
-      dom.previewMetaB.textContent = `${pB.element}・${pB.combatType}`;
+      const describe = (p) => {
+        const has = (re) => p.chars.some((c) => re.test(c));
+        const why = [];
+        if (has(REGEX_KANJI)) why.push('漢字でHPと攻撃');
+        if (has(REGEX_HIRA)) why.push('ひらがなでHP');
+        if (has(REGEX_KATA)) why.push('カタカナで速さ');
+        if (has(REGEX_ALPHA)) why.push('英字で攻撃と速さ');
+        if (/[\u3099\u309a]/.test(p.word.normalize('NFD'))) why.push('濁点で攻撃');
+        const skills = p.passives.map((x) => `${x.name}（${x.desc}）`);
+        return [`${p.combatType}／${p.element}`, why.length ? `${why.join('、')}がアップ` : '', skills.join('、')]
+          .filter(Boolean).join('。');
+      };
+      document.getElementById('trait-row').classList.toggle('hidden', currentEntryMode === 'tournament');
+      document.getElementById('trait-a').textContent = dom.inputA.value.trim() ? describe(pA) : '';
+      document.getElementById('trait-b').textContent = dom.inputB.value.trim() ? describe(pB) : '';
 
       const rebuild = () => {
         if (battleState.phase !== 'entry') return;
@@ -2772,28 +2774,8 @@
       const pA = fA.profile;
       const pB = fB.profile;
 
-      const fillSide = (suffix, p) => {
-        const rarEl = dom[`hudRarity${suffix}`];
-        rarEl.textContent = p.rarity.label;
-        rarEl.className = `text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded rarity-${p.rarity.key}`;
-        dom[`hudName${suffix}`].textContent = p.word;
-        dom[`hudElem${suffix}`].textContent = p.element;
-        dom[`hudCond${suffix}`].textContent = `${p.condition.icon}${p.condition.name}`;
-        dom[`statsPlate${suffix}`].textContent = `ATK ${p.atk} / SPD ${p.spd}`;
-        dom[`typePlate${suffix}`].textContent = p.combatType.replace('型', '');
-
-        const pContainer = dom[`passivePlate${suffix}`];
-        pContainer.innerHTML = '';
-        p.passives.forEach((ps) => {
-          const span = document.createElement('span');
-          span.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold text-[9px]';
-          span.textContent = ps.name;
-          pContainer.appendChild(span);
-        });
-      };
-
-      fillSide('A', pA);
-      fillSide('B', pB);
+      dom.hudNameA.textContent = pA.word;
+      dom.hudNameB.textContent = pB.word;
       dom.cheerLabelA.textContent = pA.word;
       dom.cheerLabelB.textContent = pB.word;
       dom.cheerHudA.classList.add('hidden');
@@ -2818,9 +2800,6 @@
       dom.hpTrailB.style.width = `${pctB}%`;
       dom.hpTextB.textContent = `${Math.max(0, Math.ceil(fB.hp))} / ${fB.profile.maxHp}`;
 
-      dom.atbFillA.style.width = `${Math.min(100, fA.atb)}%`;
-      dom.atbFillB.style.width = `${Math.min(100, fB.atb)}%`;
-
       const spA = Math.min(100, Math.round(fA.sp));
       const spB = Math.min(100, Math.round(fB.sp));
       dom.spFillA.style.width = `${spA}%`;
@@ -2838,11 +2817,255 @@
       }
     }
 
+    // 個別の入力欄。値は非表示の tournament-input にまとめて、既存の処理に渡す
+    function renderOptionFields(values = parseTournamentOptions()) {
+      const list = document.getElementById('option-list');
+      const addBtn = document.getElementById('add-option-btn');
+      const count = Math.max(3, values.length);
+      const fields = () => Array.from(list.querySelectorAll('input'), (el) => el.value);
+      const sync = () => {
+        dom.tournamentInput.value = fields()
+          .map((v) => v.replace(/[,，、;；\t]/g, ' ').trim()).filter(Boolean).join('\n');
+        dom.tournamentInput.dispatchEvent(new Event('input'));
+      };
+
+      list.textContent = '';
+      for (let i = 0; i < count; i++) {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1 rounded-xl bg-slate-900/75 border border-indigo-500/45 p-1.5';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 12;
+        input.value = values[i] || '';
+        input.placeholder = `候補${i + 1}`;
+        input.setAttribute('aria-label', `候補${i + 1}`);
+        input.className = 'min-w-0 w-full rounded-lg bg-slate-950/90 border border-slate-700 focus:border-indigo-400 focus:outline-none px-2 py-1.5 text-base font-bold text-white placeholder-slate-500';
+        input.addEventListener('input', sync);
+        row.appendChild(input);
+        if (count > 3) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.textContent = '×';
+          del.setAttribute('aria-label', `候補${i + 1}を削除`);
+          del.className = 'shrink-0 w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 font-black';
+          del.onclick = () => {
+            const rest = fields().filter((_, j) => j !== i);
+            renderOptionFields(rest);
+            sync();
+          };
+          row.appendChild(del);
+        }
+        list.appendChild(row);
+      }
+      addBtn.disabled = count >= 8;
+      addBtn.onclick = () => {
+        renderOptionFields([...fields(), '']);
+        list.querySelectorAll('input')[count].focus();
+      };
+    }
+
+    function parseTournamentOptions() {
+      return dom.tournamentInput.value
+        .split(/[\n\r,，、;；\t]+/)
+        .map((word) => word.trim())
+        .filter(Boolean);
+    }
+
+    function setEntryMode(mode) {
+      currentEntryMode = mode;
+      const isTournament = mode === 'tournament';
+      dom.singleEntryFields.classList.toggle('hidden', isTournament);
+      dom.tournamentEntry.classList.toggle('hidden', !isTournament);
+      dom.singlePresets.classList.toggle('hidden', isTournament);
+      dom.tournamentPresets.classList.toggle('hidden', !isTournament);
+
+      if (isTournament) {
+        dom.modeTabTournament.className = 'py-2 rounded-xl text-xs sm:text-sm font-black transition bg-indigo-500/30 text-indigo-200 border border-indigo-400/50';
+        dom.modeTabSingle.className = 'py-2 rounded-xl text-xs sm:text-sm font-black transition text-slate-400 hover:text-white border border-transparent';
+        dom.startBattleBtn.textContent = '🏆 トーナメント開始！';
+      } else {
+        dom.modeTabSingle.className = 'py-2 rounded-xl text-xs sm:text-sm font-black transition bg-sky-500/25 text-sky-200 border border-sky-400/50';
+        dom.modeTabTournament.className = 'py-2 rounded-xl text-xs sm:text-sm font-black transition text-slate-400 hover:text-white border border-transparent';
+        dom.startBattleBtn.textContent = '⚔️ バトル開始！';
+      }
+      dom.entryError.classList.add('hidden');
+      updateEntryPreviews(true);
+    }
+
+    function createTournamentEntry(word, index, isInvader = false) {
+      return {
+        id: `entry-${index}-${fnv1a32(word, String(index))}`,
+        word,
+        brokenIndices: [],
+        wins: 0,
+        hpRatio: 1,
+        totalCheers: 0,
+        isInvader
+      };
+    }
+
+    function startTournament() {
+      const options = parseTournamentOptions();
+      if (options.length < 3 || options.length > 8) {
+        dom.entryError.textContent = `※ 候補は3〜8個にしてください（現在${options.length}個）`;
+        dom.entryError.classList.remove('hidden');
+        return;
+      }
+      if (options.some((word) => Array.from(word).length > 12)) {
+        dom.entryError.textContent = '※ 各候補は12文字以内にしてください';
+        dom.entryError.classList.remove('hidden');
+        return;
+      }
+
+      const entries = options.map((word, index) => createTournamentEntry(word, index));
+      const bracketSize = 2 ** Math.ceil(Math.log2(entries.length));
+      const paddingCount = bracketSize - entries.length;
+      if (dom.tournamentPadding.value === 'chaos') {
+        const invaders = ['コンビニ', 'やっぱ家で寝る', '断食', 'サイゼリヤ', '散歩', '何もしない', '冷蔵庫の残り物'];
+        for (let i = 0; i < paddingCount; i++) {
+          const word = invaders[Math.floor(Math.random() * invaders.length)];
+          entries.push(createTournamentEntry(word, options.length + i, true));
+        }
+      }
+
+      let slots;
+      if (dom.tournamentPadding.value === 'chaos') {
+        slots = entries;
+      } else {
+        const seeded = [...entries].sort((a, b) => {
+          const pA = buildFighterProfile(a.word, dom.dailyToggle.checked);
+          const pB = buildFighterProfile(b.word, dom.dailyToggle.checked);
+          if (dom.tournamentPadding.value === 'rarity') {
+            return RARITY_TABLE.findIndex((r) => r.key === pB.rarity.key) - RARITY_TABLE.findIndex((r) => r.key === pA.rarity.key)
+              || tournamentStrength(pB) - tournamentStrength(pA);
+          }
+          return tournamentStrength(pA) - tournamentStrength(pB);
+        });
+        const seeds = seeded.slice(0, paddingCount);
+        const unseeded = seeded.slice(paddingCount);
+        slots = [...unseeded];
+        seeds.forEach((seed) => slots.push(seed, null));
+      }
+
+      const totalMatches = dom.tournamentPadding.value === 'chaos' ? bracketSize - 1 : entries.length - 1;
+      tournament = {
+        entries,
+        slots,
+        winners: [],
+        round: 1,
+        pairIndex: 0,
+        currentMatch: null,
+        pendingPlea: null,
+        champion: null,
+        history: [],
+        bracketSize,
+        totalMatches,
+        pace: dom.tournamentPace.value
+      };
+      battleState.tournament = tournament;
+      dom.entryError.classList.add('hidden');
+      if (tournament.pace === 'digest') {
+        dom.entryScreen.classList.add('hidden');
+        dom.tournamentDigestStatus.textContent = '準決勝までを一括進行中…';
+        dom.tournamentDigestOverlay.classList.remove('hidden');
+        renderTournamentBracket(dom.tournamentDigestBracket);
+      }
+      advanceTournament();
+    }
+
+    function noteTournamentWin(entry, fighter) {
+      const originalIndices = fighter.profile.originalIndices || fighter.profile.chars.map((_, i) => i);
+      const brokenNow = fighter.model.units
+        .filter((unit) => unit.broken)
+        .map((unit) => originalIndices[unit.index])
+        .filter((index) => Number.isInteger(index));
+      entry.brokenIndices = [...new Set([...entry.brokenIndices, ...brokenNow])];
+      entry.totalCheers += fighter.cheers;
+      entry.wins++;
+      const remainingHpRatio = Math.max(0, fighter.hp / fighter.profile.maxHp);
+      entry.hpRatio = Math.min(1, remainingHpRatio + (1 - remainingHpRatio) * 0.8);
+    }
+
+    function recordAutomaticTournamentWin(winner, loser, round, method, left = winner, right = loser) {
+      tournament.history.push({
+        round,
+        a: tournamentEntryLabel(left),
+        b: tournamentEntryLabel(right),
+        winner: tournamentEntryLabel(winner),
+        method,
+        bye: method === 'bye'
+      });
+      tournament.winners.push(winner);
+      tournament.pairIndex++;
+    }
+
+    function advanceTournament() {
+      if (!tournament || tournament.champion) return;
+      while (tournament.slots.length > 1) {
+        if (tournament.pairIndex >= tournament.slots.length / 2) {
+          tournament.slots = tournament.winners;
+          tournament.winners = [];
+          tournament.round++;
+          tournament.pairIndex = 0;
+          continue;
+        }
+
+        const left = tournament.slots[tournament.pairIndex * 2];
+        const right = tournament.slots[tournament.pairIndex * 2 + 1];
+        if (!left || !right) {
+          recordAutomaticTournamentWin(left || right, null, tournament.round, 'bye');
+          continue;
+        }
+
+        const finalRound = Math.ceil(Math.log2(tournament.bracketSize));
+        if (tournament.pace === 'digest' && tournament.round < finalRound) {
+          const leftScore = getTournamentScore(left) * left.hpRatio;
+          const rightScore = getTournamentScore(right) * right.hpRatio;
+          const winner = leftScore === rightScore
+            ? (fnv1a32(left.word, right.word) % 2 ? left : right)
+            : leftScore > rightScore ? left : right;
+          winner.wins++;
+          winner.hpRatio = Math.min(1, winner.hpRatio + (1 - winner.hpRatio) * 0.8);
+          recordAutomaticTournamentWin(winner, winner === left ? right : left, tournament.round, 'digest', left, right);
+          const completed = tournament.history.filter((item) => !item.bye).length;
+          dom.tournamentDigestStatus.textContent = `${completed}/${tournament.totalMatches}試合　${tournamentEntryLabel(left)} vs ${tournamentEntryLabel(right)} → ${tournamentEntryLabel(winner)}`;
+          renderTournamentBracket(dom.tournamentDigestBracket);
+          setTimeout(advanceTournament, 420);
+          return;
+        }
+
+        tournament.currentMatch = { left, right, round: tournament.round, pairIndex: tournament.pairIndex };
+        dom.inputA.value = left.word;
+        dom.inputB.value = right.word;
+        startBattle();
+        return;
+      }
+      tournament.champion = tournament.slots[0];
+    }
+
+    function resolveCurrentMatchImmediately() {
+      if (battleState.phase !== 'battle') return;
+      // トーナメントは候補の記録、2択は今のファイターから、強さ×残りHPで判定
+      const match = tournament && tournament.currentMatch;
+      const [left, right] = match
+        ? [match.left, match.right]
+        : battleState.fighters.map((f) => ({ word: f.profile.word }));
+      const [leftScore, rightScore] = match
+        ? [left, right].map((e) => getTournamentScore(e) * e.hpRatio)
+        : battleState.fighters.map((f) => tournamentStrength(f.profile) * (f.hp / f.profile.maxHp));
+      const winnerIdx = leftScore === rightScore
+        ? (fnv1a32(left.word, right.word) % 2 ? 0 : 1)
+        : leftScore > rightScore ? 0 : 1;
+      triggerKO(winnerIdx);
+      battleState.koTimer = 2.05;
+      updateKOSequence(0);
+    }
+
     function startBattle() {
-      const wA = dom.inputA.value.trim();
-      const wB = dom.inputB.value.trim();
+      const wA = tournament && tournament.currentMatch ? tournament.currentMatch.left.word : dom.inputA.value.trim();
+      const wB = tournament && tournament.currentMatch ? tournament.currentMatch.right.word : dom.inputB.value.trim();
       if (!wA || !wB) {
-        dom.entryError.textContent = '※ 2つの選択肢を両方入力してください！';
+        dom.entryError.textContent = '※ 2つの選択肢を両方入力してください';
         dom.entryError.classList.remove('hidden');
         return;
       }
@@ -2854,24 +3077,43 @@
       disposeActiveFighters();
 
       const useDaily = dom.dailyToggle.checked;
-      const pA = buildFighterProfile(wA, useDaily);
-      const pB = buildFighterProfile(wB, useDaily);
+      const match = tournament && tournament.currentMatch;
+      const pA = match ? getDisplayedTournamentProfile(match.left) : buildFighterProfile(wA, useDaily);
+      const pB = match ? getDisplayedTournamentProfile(match.right) : buildFighterProfile(wB, useDaily);
+      if (match) {
+        pA.originalIndices = Array.from(wA).map((_, index) => index).filter((index) => !match.left.brokenIndices.includes(index));
+        pB.originalIndices = Array.from(wB).map((_, index) => index).filter((index) => !match.right.brokenIndices.includes(index));
+      }
 
       const mA = new Fighter3DModel(pA, 0);
       const mB = new Fighter3DModel(pB, 1);
       mA.dropProgress = 0;
       mB.dropProgress = 0;
+      if (match) {
+        for (const [model, entry, profile] of [[mA, match.left, pA], [mB, match.right, pB]]) {
+          model.setTournamentWins(entry.wins);
+          model.units.forEach((unit) => {
+            const originalIndex = profile.originalIndices[unit.index];
+            if (entry.brokenIndices.includes(originalIndex)) {
+              unit.broken = true;
+              unit.resting = true;
+              unit.group.visible = false;
+              unit.shadowMesh.visible = false;
+            }
+          });
+        }
+      }
 
       battleState.fighters[0] = {
         profile: pA, model: mA,
-        hp: pA.maxHp, atb: 0, sp: 0,
+        hp: pA.maxHp * (match ? match.left.hpRatio : 1), atb: 0, sp: 0,
         cheers: 0, atkBuff: 1.0, firstHitDone: false,
         lastCheerTime: 0, cheerCombo: 0,
         breaksDone: 0, brokenChars: []
       };
       battleState.fighters[1] = {
         profile: pB, model: mB,
-        hp: pB.maxHp, atb: 0, sp: 0,
+        hp: pB.maxHp * (match ? match.right.hpRatio : 1), atb: 0, sp: 0,
         cheers: 0, atkBuff: 1.0, firstHitDone: false,
         lastCheerTime: 0, cheerCombo: 0,
         breaksDone: 0, brokenChars: []
@@ -2892,7 +3134,6 @@
       battleState.decisionState = 'none';
       battleState.rematchWarned = false;
 
-      // Switch UI overlays cleanly
       dom.entryScreen.classList.add('hidden');
       dom.resultScreen.classList.add('hidden');
       dom.resultScreen.classList.remove('flex');
@@ -2901,6 +3142,7 @@
       dom.inspectToolbar.classList.add('hidden');
       dom.winnerStamp.classList.add('hidden');
       dom.peekArenaBtn.classList.add('hidden');
+      dom.skipMatchBtn.classList.remove('hidden');
       dom.rematchChallengeBox.classList.add('hidden');
       dom.finalDecisionBox.classList.add('hidden');
       dom.fightBanner.classList.add('hidden');
@@ -2909,6 +3151,7 @@
 
       dom.battleHud.classList.remove('hidden');
       dom.battleHud.classList.add('flex');
+      dom.tournamentDigestOverlay.classList.add('hidden');
       dom.topHudWrapper.classList.remove('animate-hud-slam');
       dom.topHudWrapper.style.opacity = '0';
       dom.cheerBar.classList.add('opacity-40');
@@ -2917,7 +3160,19 @@
       dom.matchTimer.textContent = '00.0';
 
       populateBattleHUD();
-      setTicker('🚀 純粋3Dコトダマ降下中…！');
+      if (match) {
+        const streak = match.left.wins >= match.right.wins ? match.left : match.right;
+        const maxStreak = Math.max(match.left.wins, match.right.wins);
+        if (maxStreak > 0) setTicker(`✨ ${streak.word}（${maxStreak}連勝）が登場！`);
+        else if (match.left.isInvader || match.right.isInvader) {
+          const invader = match.left.isInvader ? match.left : match.right;
+          setTicker(`🚨 謎の刺客「${invader.word}」が乱入！`);
+        } else {
+          setTicker(`${match.round}回戦：${match.left.word} vs ${match.right.word}`);
+        }
+      } else {
+        setTicker(`${pA.word} vs ${pB.word}`);
+      }
 
       camCtrl.mode = 'cinematic';
       camCtrl.lerpSpeed = 4.5;
@@ -2926,6 +3181,7 @@
       camCtrl.targetRoll = 0;
     }
 
+    // Streamlined Intro Sequence (Drop -> HUD Slam -> FIGHT! without Barcode Laser)
     function updateIntroSequence(dt) {
       battleState.introTimer += dt;
       const t = battleState.introTimer;
@@ -2937,54 +3193,37 @@
       fA.model.dropProgress = dropP;
       fB.model.dropProgress = dropP;
 
+      // 0.45s: Land impact + immediate HUD Slam-in
       if (t >= 0.45 && battleState.introStep === 0) {
         battleState.introStep = 1;
         sound.playDropThud();
-        camCtrl.addShake(0.45, 0.32);
-        spawnShockwaveRing(new THREE.Vector3(fA.model.homePos.x, 0.06, 0), 0x38bdf8, 4.2, 0.45);
-        spawnShockwaveRing(new THREE.Vector3(fB.model.homePos.x, 0.06, 0), 0xfb7185, 4.2, 0.45);
-        sound.playBarcodeScan();
-        scanLaserGroup.visible = true;
-        setTicker(`📡 バーコードスキャン解析中… (${fA.profile.serial} vs ${fB.profile.serial})`);
-      }
-
-      // 0.45s - 1.35s: Red laser sweeps across both 3D words
-      if (t >= 0.45 && t < 1.35) {
-        const scanP = (t - 0.45) / 0.9;
-        scanLaserGroup.position.set(0, 3.6 - scanP * 3.1, 1.45);
-        camCtrl.targetPos.set(0, 4.3, camCtrl.getBaseDistance() - 1.2);
-        camCtrl.targetLook.set(0, 1.7, 0);
-      }
-
-      // 1.35s: Status & HP Bar "バン！" Slam-in
-      if (t >= 1.35 && battleState.introStep === 1) {
-        battleState.introStep = 2;
-        scanLaserGroup.visible = false;
         sound.playHudSlam();
         triggerScreenFlash();
-        camCtrl.addShake(0.65, 0.35);
+        camCtrl.addShake(0.6, 0.32);
+        spawnShockwaveRing(new THREE.Vector3(fA.model.homePos.x, 0.06, 0), 0x38bdf8, 4.2, 0.45);
+        spawnShockwaveRing(new THREE.Vector3(fB.model.homePos.x, 0.06, 0), 0xfb7185, 4.2, 0.45);
         camCtrl.resetBattleView();
 
         dom.topHudWrapper.style.opacity = '';
         dom.topHudWrapper.classList.add('animate-hud-slam');
-        setTicker(`⚡ [${fA.profile.rarity.label}]${fA.profile.word} VS [${fB.profile.rarity.label}]${fB.profile.word}！ ステータス確定！`);
+        setTicker(`${fA.profile.word} VS ${fB.profile.word}`);
       }
 
-      // 1.95s: FIGHT! banner & unlock cheer buttons
-      if (t >= 1.95 && battleState.introStep === 2) {
-        battleState.introStep = 3;
+      // 0.90s: FIGHT! banner
+      if (t >= 0.90 && battleState.introStep === 1) {
+        battleState.introStep = 2;
         dom.fightBanner.classList.remove('hidden');
         sound.playHit(true);
       }
 
-      // 2.25s: Enter live combat loop
-      if (t >= 2.25) {
+      // 1.25s: Enter live combat loop
+      if (t >= 1.25) {
         dom.fightBanner.classList.add('hidden');
         battleState.phase = 'battle';
         dom.cheerBar.classList.remove('opacity-40');
         dom.cheerBtnA.disabled = false;
         dom.cheerBtnB.disabled = false;
-        setTicker('🔥 FIGHT! 応援ボタン連打で密かに贔屓＆巨大化できる！');
+        setTicker('🔥 FIGHT! 応援連打で味方を強化！');
       }
     }
 
@@ -2994,12 +3233,11 @@
       const defF = battleState.fighters[1 - attackerIdx];
       const defPos = defF.model.getCenterWorldPos();
 
-      // Evasion check for '?' passive (normal attacks only)
       if (!isSpecial && defF.profile.hasQuestion && Math.random() < 0.18) {
         sound.playDodge();
         defF.model.triggerRecoil();
-        spawnFloatingWorldText(defPos, 'MISS! 優柔不断', '#38bdf8', 24);
-        setTicker(`💨 ${defF.profile.word} は優柔不断ステップでのらりくらりと回避！`);
+        spawnFloatingWorldText(defPos, 'MISS!', '#38bdf8', 24);
+        setTicker(`💨 ${defF.profile.word} がひらりと回避！`);
         return { dodged: true, damage: 0, ko: false };
       }
 
@@ -3008,7 +3246,6 @@
         elemInfo = { mult: 1.0, label: '不利無視' };
       }
 
-      // First hit bonus for '!' passive
       let firstMult = 1.0;
       if (!isSpecial && atkF.profile.hasBang && !atkF.firstHitDone) {
         firstMult = 1.5;
@@ -3030,7 +3267,6 @@
 
       defF.hp = Math.max(0, defF.hp - damage);
 
-      // SP Gains (Revenge SP mechanic)
       const atkSpMult = atkF.profile.hasLongDash ? 1.25 : 1.0;
       const defSpMult = defF.profile.hasLongDash ? 1.25 : 1.0;
       if (!isSpecial) {
@@ -3038,7 +3274,6 @@
       }
       defF.sp = Math.min(100, defF.sp + (12 + (damage / defF.profile.maxHp) * 65) * defSpMult);
 
-      // Visual hit feedback
       defF.model.triggerFlash(isSpecial ? 0.18 : 0.12);
       defF.model.triggerRecoil();
       const sparkColor = isSpecial ? 0xfacc15 : isCrit ? 0xfde047 : elemInfo.mult > 1 ? 0xfb7185 : 0xffffff;
@@ -3053,7 +3288,6 @@
         triggerKO(attackerIdx);
         return { dodged: false, damage, ko: true };
       } else {
-        // --- MID-BATTLE PART DESTRUCTION CHECK (部位破壊) ---
         const hpRatio = defF.hp / defF.profile.maxHp;
         const len = defF.profile.chars.length;
         let shouldBreak = false;
@@ -3075,9 +3309,9 @@
           if (brokenChar) {
             defF.brokenChars.push(brokenChar);
             showPartBreakBanner(`💥 部位破壊！ 「${brokenChar}」が弾け飛んだ！`);
-            setTicker(`💥 部位破壊！ ${defF.profile.word} の「${brokenChar}」が弾け飛び床を転がる！`);
+            setTicker(`💥 ${defF.profile.word} の「${brokenChar}」が弾け飛んだ！`);
           } else {
-            showPartBreakBanner(`⚡ 亀裂発生！ 「${defF.profile.word}」が火花を散らす！`);
+            showPartBreakBanner(`⚡ 「${defF.profile.word}」が火花を散らす！`);
           }
         } else if (isSpecial) {
           sound.playSpecialBoom();
@@ -3116,17 +3350,15 @@
       battleState.actionLock = true;
       atkF.model.triggerLunge(0.56);
 
-      // Impact at 200ms
       setTimeout(() => {
         if (battleState.phase !== 'battle') return;
         const res = applyDamage(attackerIdx, 1.0);
         if (!res.dodged && !res.ko && defF.breaksDone === 0) {
           const critTxt = res.isCrit ? '【会心】' : '';
-          setTicker(`💥 ${atkF.profile.word} の体当たり！ ${critTxt}${defF.profile.word} に ${res.damage} ダメージ！`);
+          setTicker(`💥 ${atkF.profile.word} の体当たり！ ${critTxt}${res.damage}ダメージ！`);
         }
       }, 200);
 
-      // Unlock next ATB turn at 660ms
       setTimeout(() => {
         if (battleState.phase === 'battle') {
           battleState.actionLock = false;
@@ -3143,7 +3375,7 @@
 
       sound.playSpecialRiser();
       showSpecialCutin(atkF);
-      setTicker(`🔥 必殺技発動！ ${atkF.profile.word}『${atkF.profile.specialName}』！！`);
+      setTicker(`🔥 ${atkF.profile.word}『${atkF.profile.specialName}』！！`);
       syncBattleBars();
 
       const type = atkF.profile.combatType;
@@ -3180,7 +3412,6 @@
       const baseScale = atkF.model.cheerScale;
 
       if (seq.type === '剛腕パワー型') {
-        // Rise & merge into massive meteor clump -> slam down onto defender!
         if (t < 0.72) {
           const p = t / 0.72;
           const ease = 1 - Math.pow(1 - p, 2);
@@ -3196,7 +3427,6 @@
             u.group.scale.setScalar(baseScale * (1 + ease * 0.55));
             u.group.rotation.set(ease * 0.25, u.baseYaw, ease * Math.PI * 2 * dir);
           }
-          // Low-angle heroic upward camera
           camCtrl.mode = 'cinematic';
           camCtrl.lerpSpeed = 6.0;
           camCtrl.targetPos.set(mergeCenter.x - dir * 4.5, 1.3, 9.5);
@@ -3216,10 +3446,9 @@
             camCtrl.resetBattleView();
             defF.sp = Math.max(0, defF.sp - 15);
             const res = applyDamage(seq.attackerIdx, 1.85, { isSpecial: true, hitLabel: 'METEOR!' });
-            if (!res.ko) setTicker(`☄️ 剛腕メテオ炸裂！ ${res.damage}ダメージ＆相手SPを15%粉砕！`);
+            if (!res.ko) setTicker(`☄️ 剛腕メテオ炸裂！ ${res.damage}ダメージ！`);
           }
         } else {
-          // Return home
           const p = Math.min(1, (t - 1.02) / (seq.duration - 1.02));
           for (let i = 0; i < count; i++) {
             const u = units[i];
@@ -3229,7 +3458,6 @@
           }
         }
       } else if (seq.type === '神速スピード型') {
-        // Fan out into 3 lanes and deliver 3 rapid staggered strikes with afterimages!
         seq.afterimageCooldown -= dt;
         const strikeTimes = [0.55, 0.90, 1.25];
         for (let s = 0; s < 3; s++) {
@@ -3269,7 +3497,6 @@
           }
         }
       } else if (seq.type === '不屈タンク型') {
-        // Form spinning fortress ring, swell to 1.45x, 360-degree camera orbit -> crush & drain!
         if (t < 0.95) {
           const p = t / 0.95;
           const radius = 1.65;
@@ -3307,7 +3534,7 @@
               atkF.hp = Math.min(atkF.profile.maxHp, atkF.hp + heal);
               spawnHealOrbs(defF.model.getCenterWorldPos(), atkF.model.homePos, 12);
               spawnFloatingWorldText(atkF.model.getCenterWorldPos(), `+${heal} HP`, '#34d399', 28);
-              if (!res.ko) setTicker(`🛡️ 不屈プレス＆吸収！ ${res.damage}ダメージ与え HPを${heal}回復！`);
+              if (!res.ko) setTicker(`🛡️ 不屈プレス＆吸収！ HPを${heal}回復！`);
               syncBattleBars();
             }
           }
@@ -3321,7 +3548,6 @@
           }
         }
       } else {
-        // トリッキー型: Chaotic aerial shuffle + Dutch-angle camera -> simultaneous barrage!
         if (t < 0.85) {
           const p = t / 0.85;
           for (let i = 0; i < count; i++) {
@@ -3339,7 +3565,7 @@
           camCtrl.lerpSpeed = 6.5;
           camCtrl.targetPos.set(dir * -2.2, 4.4, 12.2);
           camCtrl.targetLook.set(0, 2.3, 0);
-          camCtrl.targetRoll = 0.22 * dir; // Dutch angle!
+          camCtrl.targetRoll = 0.22 * dir;
         } else if (t < 1.18) {
           const p = (t - 0.85) / 0.33;
           for (let i = 0; i < count; i++) {
@@ -3356,7 +3582,7 @@
               ignoreElemDisadvantage: true,
               hitLabel: `×${gambleMult.toFixed(1)}!`
             });
-            if (!res.ko) setTicker(`🌀 変則斉射！ 倍率${gambleMult.toFixed(2)}倍（不利無視）で ${res.damage} ダメージ！`);
+            if (!res.ko) setTicker(`🌀 変則斉射！ ${res.damage}ダメージ！`);
           }
         } else {
           const p = Math.min(1, (t - 1.18) / (seq.duration - 1.18));
@@ -3393,7 +3619,6 @@
       const fA = battleState.fighters[0];
       const fB = battleState.fighters[1];
 
-      // ATB fill rate calibrated for ~10-15s total match duration
       const atbSpeed = 1.65;
       fA.atb += fA.profile.spd * atbSpeed * dt;
       fB.atb += fB.profile.spd * atbSpeed * dt;
@@ -3411,7 +3636,7 @@
 
         if (battleState.turnCount === 9) {
           dom.heatBadge.classList.remove('hidden');
-          setTicker('🔥 HEAT UP! 8手目突破で与ダメージ急上昇！決着間近！');
+          setTicker('🔥 HEAT UP! ダメージ急上昇！');
         }
 
         if (actor.sp >= 100) {
@@ -3422,7 +3647,6 @@
       }
     }
 
-    // --- Cheer / Favoritism Handler ---
     function handleCheer(sideIdx) {
       if (battleState.phase !== 'battle') return;
       const f = battleState.fighters[sideIdx];
@@ -3434,24 +3658,27 @@
       f.lastCheerTime = now;
 
       f.cheers++;
-      f.atkBuff = Math.min(1.28, 1.0 + f.cheers * 0.008);
+      // 効果が出るのは0.4秒に1回まで（回数の記録は全タップ）
+      const boost = now - (f.lastBoostTime || 0) >= 400;
+      if (boost) { f.lastBoostTime = now; f.boosts = (f.boosts || 0) + 1; }
+      f.atkBuff = Math.min(1.28, 1.0 + (f.boosts || 0) * 0.016);
       const spMult = f.profile.hasLongDash ? 1.25 : 1.0;
-      f.sp = Math.min(100, f.sp + 3 * spMult);
-      const heal = Math.round(f.profile.maxHp * 0.015);
+      if (boost) f.sp = Math.min(100, f.sp + 3 * spMult);
+      const heal = boost && f.boosts <= 12 ? Math.round(f.profile.maxHp * 0.015) : 0;
       f.hp = Math.min(f.profile.maxHp, f.hp + heal);
       f.model.setCheerCount(f.cheers);
 
       sound.playCheer(f.cheerCombo);
       const pos = f.model.getCenterWorldPos();
       spawnBurstParticles(pos, sideIdx === 0 ? 0x38bdf8 : 0xfb7185, 7, 2.5, 5.5);
-      spawnFloatingWorldText(pos, '+SP 応援!', '#fde047', 19);
+      spawnFloatingWorldText(pos, boost ? '+SP 応援!' : '応援!', '#fde047', 19);
 
       const btn = sideIdx === 0 ? dom.cheerBtnA : dom.cheerBtnB;
       btn.classList.add('pressed');
       setTimeout(() => btn.classList.remove('pressed'), 85);
 
       if (f.cheers === 10) {
-        setTicker(`👀 天の声の露骨な介入を検知！ ${f.profile.word} がみるみる巨大化している！`);
+        setTicker(`👀 ${f.profile.word} への露骨なエコ贔屓を検知！`);
       }
       syncBattleBars();
     }
@@ -3467,7 +3694,7 @@
       battleState.koShatterDone = false;
       battleState.koSnapshotTaken = false;
       battleState.specialSeq = null;
-      battleState.hitstopTimer = 0.16; // 160ms dramatic KO freeze
+      battleState.hitstopTimer = 0.16;
 
       const winF = battleState.fighters[winnerIdx];
       const loseF = battleState.fighters[1 - winnerIdx];
@@ -3480,7 +3707,7 @@
       sound.playKOCrashAndFanfare();
       triggerScreenFlash();
       syncBattleBars();
-      setTicker(`🏆 K.O.!! ${loseF.profile.word} が粉々に砕け散った！ 勝者：${winF.profile.word}！`);
+      setTicker(`🏆 K.O.!! 勝者：${winF.profile.word}！（${loseF.profile.word} 粉砕）`);
     }
 
     function updateKOSequence(dt) {
@@ -3529,18 +3756,48 @@
     function buildHonneReport(winF, loseF, totalCheers) {
       const diff = winF.cheers - loseF.cheers;
       if (totalCheers === 0) {
-        return `介入ゼロのガチ対決！「${winF.profile.word}」が純粋な文字の格の違いを見せつけた完全勝利！`;
+        return `介入ゼロのガチ対決！「${winF.profile.word}」が純粋な実力で完全勝利！`;
       }
       if (diff >= 10) {
-        return `勝因：あなたの ${winF.cheers}回 に及ぶ露骨なエコ贔屓！もう最初から「${winF.profile.word}」が良かったんですね？`;
+        return `勝因：あなたの ${winF.cheers}回 の露骨なエコ贔屓！最初から「${winF.profile.word}」が良かったんですね？`;
       }
       if (loseF.cheers >= 8 && loseF.cheers > winF.cheers) {
-        return `「${loseF.profile.word}」への ${loseF.cheers}回 の必死な連打も虚しく粉砕…。そこまで押したなら、もう敗者を選べば？`;
+        return `「${loseF.profile.word}」への ${loseF.cheers}回 の連打も虚しく粉砕…。そこまで押したなら敗者を選べば？`;
       }
       if (winF.hp / winF.profile.maxHp <= 0.16) {
-        return `残りHPわずか ${Math.ceil(winF.hp)} の紙一重決着！運命の女神がギリギリ「${winF.profile.word}」に微笑んだ！`;
+        return `残りHP ${Math.ceil(winF.hp)} の紙一重決着！ギリギリ「${winF.profile.word}」が制した！`;
       }
-      return `計 ${totalCheers}回 の声援を受けて激闘を制覇！「${winF.profile.word}」が堂々と決着をつけた！`;
+      return `計 ${totalCheers}回 の声援を受けて「${winF.profile.word}」が激闘を制覇！`;
+    }
+
+    function recordTournamentBattle() {
+      if (!tournament || !tournament.currentMatch) return null;
+      const match = tournament.currentMatch;
+      const winF = battleState.fighters[battleState.winnerIdx];
+      const loseF = battleState.fighters[battleState.loserIdx];
+      const winnerEntry = battleState.winnerIdx === 0 ? match.left : match.right;
+      const loserEntry = battleState.winnerIdx === 0 ? match.right : match.left;
+      match.loserCheerCount = loseF.cheers;
+      noteTournamentWin(winnerEntry, winF);
+      loserEntry.totalCheers += loseF.cheers;
+      tournament.totalCheers = (tournament.totalCheers || 0) + winF.cheers + loseF.cheers;
+      tournament.history.push({
+        round: match.round,
+        pairIndex: match.pairIndex,
+        a: tournamentEntryLabel(match.left),
+        b: tournamentEntryLabel(match.right),
+        winner: tournamentEntryLabel(winnerEntry),
+        winnerId: winnerEntry.id,
+        loserId: loserEntry.id,
+        loserCheerCount: loseF.cheers,
+        method: 'battle',
+        bye: false
+      });
+      tournament.winners.push(winnerEntry);
+      tournament.pairIndex++;
+      tournament.currentMatch = null;
+      if (tournament.slots.length === 2) tournament.champion = winnerEntry;
+      return { match, loserEntry, loserCheerCount: loseF.cheers };
     }
 
     function showResultScreen() {
@@ -3549,22 +3806,26 @@
       const fB = battleState.fighters[1];
       const winF = battleState.fighters[battleState.winnerIdx];
       const loseF = battleState.fighters[battleState.loserIdx];
+      const tournamentResult = recordTournamentBattle();
 
       dom.battleHud.classList.add('hidden');
       dom.battleHud.classList.remove('flex');
+      dom.skipMatchBtn.classList.add('hidden');
       dom.inspectToolbar.classList.add('hidden');
       dom.peekArenaBtn.classList.remove('hidden');
-      dom.peekArenaBtn.textContent = '👁️ 吹っ飛んだ3D現場を見る';
 
       dom.resWinnerName.textContent = winF.profile.word;
       dom.resDuration.textContent = `${battleState.matchTime.toFixed(1)}秒`;
       dom.resCheerA.textContent = fA.cheers;
       dom.resCheerB.textContent = fB.cheers;
-      dom.resHonneText.textContent = buildHonneReport(winF, loseF, fA.cheers + fB.cheers);
+      const honneReport = buildHonneReport(winF, loseF, fA.cheers + fB.cheers);
+      dom.resHonneText.textContent = tournamentResult
+        ? `${honneReport}（通算応援 ${tournament.totalCheers}回）`
+        : honneReport;
 
       const allBroken = [...fA.brokenChars, ...fB.brokenChars];
       if (allBroken.length > 0) {
-        dom.resPartbreakText.textContent = `💥 中盤で粉砕: ${allBroken.map((c) => `「${c}」`).join('')}`;
+        dom.resPartbreakText.textContent = `💥 部位破壊: ${allBroken.map((c) => `「${c}」`).join('')}`;
         dom.resPartbreakRow.classList.remove('hidden');
       } else {
         dom.resPartbreakRow.classList.add('hidden');
@@ -3573,6 +3834,31 @@
       dom.rematchChallengeBox.classList.add('hidden');
       dom.finalDecisionBox.classList.add('hidden');
       dom.resultCard.classList.remove('hidden');
+      dom.tournamentResultPanel.classList.toggle('hidden', !tournament);
+      if (tournamentResult) {
+        dom.rematchBtn.classList.add('hidden');
+        dom.pickLoserBtn.classList.add('hidden');
+        const tournamentFinished = Boolean(tournament.champion);
+        dom.decideWinnerBtn.classList.toggle('hidden', !tournamentFinished);
+        dom.openPosterBtn.classList.toggle('hidden', !tournamentFinished);
+        renderTournamentResultControls(tournamentResult.match, tournamentResult.loserEntry);
+      } else {
+        dom.rematchBtn.classList.remove('hidden');
+        dom.pickLoserBtn.classList.remove('hidden');
+        dom.decideWinnerBtn.classList.remove('hidden');
+        dom.openPosterBtn.classList.remove('hidden');
+      }
+
+      const feelBox = document.getElementById('feel-check');
+      feelBox.classList.toggle('hidden', Boolean(tournament));
+      const answer = (word, msg, key) => () => {
+        feelBox.classList.add('hidden');
+        lockFinalDecision(word, msg, key);
+      };
+      document.getElementById('feel-good-btn').onclick =
+        answer(winF.profile.word, 'ホッとしたなら、それが答えです！', 'winner');
+      document.getElementById('feel-bad-btn').onclick =
+        answer(loseF.profile.word, 'モヤッとしたのは、こっちを選びたかったからかも？', 'loser');
 
       dom.resultScreen.classList.remove('hidden');
       dom.resultScreen.classList.add('flex');
@@ -3589,7 +3875,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 8B. SHAREABLE 1200x675 RESULT POSTER GENERATOR (OFFSCREEN 2D CANVAS)
+    // 8B. SHAREABLE RESULT POSTER GENERATOR (CLEAN, NO BARCODE)
     // -------------------------------------------------------------------------
     function showPosterToast(msg, isError = false) {
       dom.posterToast.textContent = msg;
@@ -3635,7 +3921,6 @@
         ctx.fillStyle = '#050814';
         ctx.fillRect(0, 0, W, H);
 
-        // 1. Full-bleed captured 3D KO screenshot (cover fit)
         if (bgImg) {
           const imgRatio = bgImg.width / Math.max(1, bgImg.height);
           const targetRatio = W / H;
@@ -3652,7 +3937,6 @@
           ctx.drawImage(bgImg, dx, dy, dw, dh);
         }
 
-        // 2. Cinematic vignette & top/bottom readability gradients
         const topGrad = ctx.createLinearGradient(0, 0, 0, 210);
         topGrad.addColorStop(0, 'rgba(5, 8, 20, 0.90)');
         topGrad.addColorStop(1, 'rgba(5, 8, 20, 0)');
@@ -3666,35 +3950,29 @@
         ctx.fillStyle = botGrad;
         ctx.fillRect(0, H - 255, W, 255);
 
-        // Outer neon frame border
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
         ctx.lineWidth = 4;
         ctx.strokeRect(14, 14, W - 28, H - 28);
 
-        // 3. Top Header Bar
+        // Top Header Bar
         ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
         ctx.fillRect(28, 26, W - 56, 52);
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
         ctx.lineWidth = 1.5;
         ctx.strokeRect(28, 26, W - 56, 52);
 
-        ctx.font = '900 22px "Orbitron", "Noto Sans JP", sans-serif';
+        ctx.font = '900 24px "Noto Sans JP", sans-serif';
         ctx.fillStyle = '#38bdf8';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText('KOTODAMA BATTLER 3D', 48, 52);
-
-        ctx.font = '900 16px "Orbitron", "Noto Sans JP", sans-serif';
-        ctx.fillStyle = '#facc15';
-        ctx.textAlign = 'center';
-        ctx.fillText('OFFICIAL VERDICT', W / 2, 52);
+        ctx.fillText('どちバト!', 48, 52);
 
         ctx.font = '700 16px "Noto Sans JP", sans-serif';
         ctx.fillStyle = '#cbd5e1';
         ctx.textAlign = 'right';
         ctx.fillText(`${getLocalDateKey()}  |  決着 ${battleState.matchTime.toFixed(1)}秒`, W - 48, 52);
 
-        // 4. Winner Section (Top-Left)
+        // Winner Badge
         ctx.save();
         ctx.translate(120, 124);
         ctx.rotate(-0.09);
@@ -3710,7 +3988,7 @@
         ctx.fillText('WINNER', 0, 0);
         ctx.restore();
 
-        // Winning Word in Bold Typography
+        // Winning Word
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.font = '900 66px "Noto Sans JP", sans-serif';
@@ -3720,43 +3998,12 @@
         ctx.fillStyle = '#ffffff';
         ctx.fillText(winF.profile.word, 44, 218, 720);
 
-        // Rarity Badge + Combat Type
-        const rarColors = { N: '#64748b', R: '#0284c7', SR: '#a855f7', SSR: '#f59e0b', UR: '#ec4899' };
-        ctx.fillStyle = rarColors[winF.profile.rarity.key] || '#64748b';
-        ctx.fillRect(44, 232, 74, 30);
-        ctx.font = '900 18px "Orbitron", sans-serif';
-        ctx.fillStyle = winF.profile.rarity.key === 'SSR' ? '#0f172a' : '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(winF.profile.rarity.label, 81, 247);
-
-        ctx.font = '700 18px "Noto Sans JP", sans-serif';
-        ctx.fillStyle = '#bae6fd';
-        ctx.textAlign = 'left';
-        ctx.fillText(`${winF.profile.element} / ${winF.profile.combatType}  「${winF.profile.specialName}」`, 132, 248, 640);
-
-        // Monochrome Barcode Strip for Winner (Top-Right)
-        const bcW = 240, bcH = 56;
-        const bcX = W - bcW - 44, bcY = 102;
-        const tmpBc = document.createElement('canvas');
-        tmpBc.width = bcW;
-        tmpBc.height = 38;
-        renderBarcode(tmpBc, winF.profile.barcodeSeed);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(bcX, bcY, bcW, bcH);
-        ctx.drawImage(tmpBc, bcX, bcY + 2, bcW, 36);
-        ctx.font = '700 12px monospace';
-        ctx.fillStyle = '#0f172a';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText(winF.profile.serial, bcX + bcW / 2, bcY + bcH - 3);
-
-        // VS Defeated Word + Part-Break Pills
+        // Defeated Word & Part-Break Pill (Top-Right)
         ctx.textAlign = 'right';
         ctx.textBaseline = 'alphabetic';
-        ctx.font = '900 22px "Noto Sans JP", sans-serif';
+        ctx.font = '900 24px "Noto Sans JP", sans-serif';
         ctx.fillStyle = '#fda4af';
-        ctx.fillText(`VS  ${loseF.profile.word}（粉砕）`, W - 44, 194, 420);
+        ctx.fillText(`VS  ${loseF.profile.word}（粉砕）`, W - 44, 150, 440);
 
         const allBroken = [...fA.brokenChars, ...fB.brokenChars];
         if (allBroken.length > 0) {
@@ -3764,48 +4011,80 @@
           ctx.font = '900 16px "Noto Sans JP", sans-serif';
           const tw = Math.min(400, ctx.measureText(pillText).width + 26);
           ctx.fillStyle = 'rgba(159, 18, 57, 0.9)';
-          ctx.fillRect(W - 44 - tw, 206, tw, 30);
+          ctx.fillRect(W - 44 - tw, 168, tw, 30);
           ctx.strokeStyle = '#fb7185';
           ctx.lineWidth = 1.5;
-          ctx.strokeRect(W - 44 - tw, 206, tw, 30);
+          ctx.strokeRect(W - 44 - tw, 168, tw, 30);
           ctx.fillStyle = '#ffe4e6';
           ctx.textBaseline = 'middle';
-          ctx.fillText(pillText, W - 56, 221, 380);
+          ctx.fillText(pillText, W - 56, 183, 380);
         }
 
-        // 5. Bottom "本音バレ鑑定レポート" Quote Panel
-        const boxX = 40, boxY = H - 178, boxW = W - 80, boxH = 142;
+        if (tournament) {
+          const x = 40, y = 266, width = W - 80, height = 200;
+          ctx.fillStyle = 'rgba(9, 14, 30, 0.88)';
+          ctx.fillRect(x, y, width, height);
+          ctx.strokeStyle = 'rgba(129, 140, 248, 0.75)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, width, height);
+          ctx.font = '900 18px "Noto Sans JP", sans-serif';
+          ctx.fillStyle = '#c7d2fe';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`🏆 ${tournament.entries.length}択トーナメント`, x + 18, y + 12);
+          ctx.font = '700 14px "Noto Sans JP", sans-serif';
+          ctx.fillStyle = '#fcd34d';
+          ctx.textAlign = 'right';
+          ctx.fillText(`総応援 ${tournament.totalCheers || 0}回`, x + width - 18, y + 15);
+
+          const columns = Math.ceil(Math.log2(tournament.bracketSize));
+          const colWidth = (width - 36) / columns;
+          for (let round = 1; round <= columns; round++) {
+            const colX = x + 18 + (round - 1) * colWidth;
+            const roundMatches = tournament.history.filter((item) => item.round === round);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.font = '900 14px "Noto Sans JP", sans-serif';
+            ctx.fillStyle = '#818cf8';
+            ctx.fillText(round === columns ? '決勝' : round === columns - 1 ? '準決勝' : `${round}回戦`, colX, y + 42);
+            ctx.font = '700 13px "Noto Sans JP", sans-serif';
+            ctx.fillStyle = '#e2e8f0';
+            roundMatches.slice(0, 5).forEach((item, index) => {
+              const label = item.bye
+                ? `${item.winner}（シード）`
+                : `${item.a} vs ${item.b}  → ${item.winner}`;
+              ctx.fillText(label, colX, y + 66 + index * 23, colWidth - 12);
+            });
+          }
+        }
+
+        // Bottom Quote Panel
+        const boxX = 40, boxY = H - 172, boxW = W - 80, boxH = 136;
         ctx.fillStyle = 'rgba(9, 14, 30, 0.88)';
         ctx.fillRect(boxX, boxY, boxW, boxH);
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
         ctx.lineWidth = 2.5;
         ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        ctx.font = '900 18px "Noto Sans JP", sans-serif';
-        ctx.fillStyle = '#facc15';
-        ctx.fillText('🔍 本音バレ鑑定レポート', boxX + 24, boxY + 16);
-
         ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
         ctx.font = '700 16px "Noto Sans JP", sans-serif';
         ctx.fillStyle = '#94a3b8';
-        ctx.fillText(`応援: 左 ${fA.cheers}回 / 右 ${fB.cheers}回`, boxX + boxW - 24, boxY + 18);
+        ctx.fillText(`応援: 左 ${fA.cheers}回 / 右 ${fB.cheers}回`, boxX + boxW - 24, boxY + 16);
 
         ctx.textAlign = 'left';
         ctx.font = '900 26px "Noto Sans JP", sans-serif';
         ctx.fillStyle = '#ffffff';
         const lines = wrapCanvasText(ctx, honneText, boxW - 48);
         lines.slice(0, 2).forEach((ln, idx) => {
-          ctx.fillText(ln, boxX + 24, boxY + 52 + idx * 36);
+          ctx.fillText(ln, boxX + 24, boxY + 46 + idx * 36);
         });
 
-        // Dynamic Override Stamp
         if (battleState.decisionState === 'loser' || battleState.decisionState === 'winner') {
           const isLoser = battleState.decisionState === 'loser';
-          const stampLabel = isLoser ? '※ただし本人の希望により敗者を採用！' : '✅ 決定済み';
+          const stampLabel = isLoser ? '※本人の希望により敗者を採用' : '✅ 決定済み';
           ctx.save();
-          ctx.translate(boxX + boxW - 24, boxY + boxH - 22);
+          ctx.translate(boxX + boxW - 24, boxY + boxH - 20);
           ctx.rotate(-0.03);
           ctx.font = '900 18px "Noto Sans JP", sans-serif';
           const sw = ctx.measureText(stampLabel).width + 26;
@@ -3924,21 +4203,133 @@
     // -------------------------------------------------------------------------
     dom.inputA.addEventListener('input', () => updateEntryPreviews(false));
     dom.inputB.addEventListener('input', () => updateEntryPreviews(false));
+    dom.tournamentInput.addEventListener('input', () => updateEntryPreviews(false));
+    const SAVE_KEY = 'dochibato-entry-v1';
+    const savedFields = { a: dom.inputA, b: dom.inputB, list: dom.tournamentInput, padding: dom.tournamentPadding, pace: dom.tournamentPace };
+    const saveEntry = () => {
+      const data = { mode: currentEntryMode, daily: dom.dailyToggle.checked };
+      for (const [key, el] of Object.entries(savedFields)) data[key] = el.value;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) { /* 保存できない環境では何もしない */ }
+    };
+    try {
+      const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (data) {
+        for (const [key, el] of Object.entries(savedFields)) if (typeof data[key] === 'string') el.value = data[key];
+        dom.dailyToggle.checked = data.daily !== false;
+        setEntryMode(data.mode === 'tournament' ? 'tournament' : 'single');
+      }
+    } catch (e) { /* 読めない場合は初期値のまま */ }
+
+    renderOptionFields();
+    const entryScreen = dom.entryScreen;
+    entryScreen.addEventListener('input', saveEntry);
+    entryScreen.addEventListener('change', saveEntry);
+    dom.tournamentInput.addEventListener('input', saveEntry);
+    // 開始ボタンは、対戦処理が入力欄を書き換える前に保存する
+    document.getElementById('start-battle-btn').addEventListener('click', saveEntry, true);
+    entryScreen.addEventListener('click', (e) => { if (!e.target.closest('#start-battle-btn')) saveEntry(); });
+    document.getElementById('clear-inputs-btn').addEventListener('click', () => {
+      if (currentEntryMode === 'tournament') {
+        dom.tournamentInput.value = '';
+        renderOptionFields();
+        document.querySelector('#option-list input').focus();
+      } else {
+        dom.inputA.value = dom.inputB.value = '';
+        dom.inputA.focus();
+      }
+      updateEntryPreviews(true);
+    });
     dom.dailyToggle.addEventListener('change', () => updateEntryPreviews(true));
+
+    dom.modeTabSingle.addEventListener('click', () => {
+      setEntryMode('single');
+      sound.playTapChime();
+    });
+    dom.modeTabTournament.addEventListener('click', () => {
+      setEntryMode('tournament');
+      sound.playTapChime();
+    });
+
+    dom.randomSingleBtn.addEventListener('click', () => {
+      const pair = RANDOM_SINGLE_PAIRS[Math.floor(Math.random() * RANDOM_SINGLE_PAIRS.length)];
+      dom.inputA.value = pair[0];
+      dom.inputB.value = pair[1];
+      updateEntryPreviews(true);
+      sound.playTapChime();
+    });
+
+    dom.randomTournamentBtn.addEventListener('click', () => {
+      const set = RANDOM_TOURNAMENT_SETS[Math.floor(Math.random() * RANDOM_TOURNAMENT_SETS.length)];
+      dom.tournamentInput.value = set.join('\n');
+      renderOptionFields();
+      updateEntryPreviews(true);
+      sound.playTapChime();
+    });
 
     document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        setEntryMode('single');
         dom.inputA.value = btn.dataset.a;
         dom.inputB.value = btn.dataset.b;
         updateEntryPreviews(true);
-        sound.playBarcodeScan();
+        sound.playTapChime();
       });
     });
 
-    dom.startBattleBtn.addEventListener('click', () => startBattle());
+    document.querySelectorAll('.tournament-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setEntryMode('tournament');
+        dom.tournamentInput.value = btn.dataset.options.split('|').join('\n');
+      renderOptionFields();
+        updateEntryPreviews(true);
+        sound.playTapChime();
+      });
+    });
+
+    dom.startBattleBtn.addEventListener('click', () => {
+      if (currentEntryMode === 'tournament') startTournament();
+      else {
+        tournament = null;
+        battleState.tournament = null;
+        startBattle();
+      }
+    });
 
     dom.cheerBtnA.addEventListener('click', () => handleCheer(0));
     dom.cheerBtnB.addEventListener('click', () => handleCheer(1));
+    dom.skipMatchBtn.addEventListener('click', resolveCurrentMatchImmediately);
+    dom.tournamentNextBtn.addEventListener('click', () => {
+      dom.tournamentNextBtn.classList.add('hidden');
+      advanceTournament();
+    });
+    dom.tournamentPleaContinue.addEventListener('click', () => {
+      tournament.pendingPlea = null;
+      dom.tournamentPlea.classList.add('hidden');
+      dom.tournamentNextBtn.classList.remove('hidden');
+    });
+    dom.tournamentPleaChoose.addEventListener('click', () => {
+      if (!tournament || !tournament.pendingPlea) return;
+      const selectedEntry = tournament.pendingPlea;
+      const selectedSide = battleState.loserIdx;
+      tournament.champion = selectedEntry;
+      tournament.pendingPlea = null;
+      battleState.winnerIdx = selectedSide;
+      battleState.loserIdx = 1 - selectedSide;
+      const lastMatch = tournament.history[tournament.history.length - 1];
+      if (lastMatch) {
+        lastMatch.winner = selectedEntry.word;
+        lastMatch.winnerId = selectedEntry.id;
+        lastMatch.method = 'loser-revival';
+      }
+      dom.resWinnerName.textContent = selectedEntry.word;
+      dom.resHonneText.textContent = `本音バレ！「${selectedEntry.word}」が敗者復活で決定！`;
+      dom.tournamentPlea.classList.add('hidden');
+      dom.tournamentNextBtn.classList.add('hidden');
+      renderTournamentResultControls({ round: tournament.round, pairIndex: 0 }, null);
+      dom.decideWinnerBtn.classList.remove('hidden');
+      dom.openPosterBtn.classList.remove('hidden');
+      lockFinalDecision(selectedEntry.word, '敗者復活で本音の候補に決定！', 'loser');
+    });
 
     window.addEventListener('keydown', (e) => {
       if (battleState.phase !== 'battle') return;
@@ -3950,19 +4341,18 @@
       const next = !sound.muted;
       sound.setMuted(next);
       dom.muteIcon.textContent = next ? '🔇' : '🔊';
-      dom.muteLabel.textContent = next ? '音 OFF' : '音 ON';
+      dom.muteBtn.title = next ? '音 OFF' : '音 ON';
     });
 
-    // Peek Arena & Poster Export Events
     dom.peekArenaBtn.addEventListener('click', () => enterInspectMode());
     dom.inspectBackBtn.addEventListener('click', () => exitInspectMode());
 
     dom.resnapPosterBtn.addEventListener('click', () => {
-      sound.playBarcodeScan();
+      sound.playTapChime();
       captureArenaSnapshot();
       exitInspectMode();
       openPosterModal();
-      showPosterToast('📸 現在の3Dアングルでポスターを撮り直しました！');
+      showPosterToast('📸 現在のアングルで撮り直しました');
     });
 
     dom.openPosterBtn.addEventListener('click', () => {
@@ -3981,35 +4371,34 @@
       const winWord = battleState.fighters[battleState.winnerIdx].profile.word;
       const safeName = winWord.replace(/[\\/:*?"<>|]/g, '_');
       const link = document.createElement('a');
-      link.download = `kotodama-result-${safeName}.png`;
+      link.download = `dochibato-${safeName}.png`;
       link.href = dom.posterCanvas.toDataURL('image/png');
       link.click();
-      showPosterToast(`💾 kotodama-result-${safeName}.png を保存しました！`);
+      showPosterToast(`💾 画像を保存しました`);
     });
 
     dom.copyPosterBtn.addEventListener('click', () => {
       dom.posterCanvas.toBlob(async (blob) => {
         if (!blob) {
-          showPosterToast('画像の生成に失敗しました。「保存 (PNG)」をご利用ください。', true);
+          showPosterToast('画像の生成に失敗しました。「画像を保存」をお試しください。', true);
           return;
         }
         try {
           if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-            showPosterToast('📋 ポスター画像をクリップボードにコピーしました！LINEやSNSにそのまま貼り付けできます。');
+            showPosterToast('📋 画像をクリップボードにコピーしました');
           } else {
             throw new Error('ClipboardItem unsupported');
           }
         } catch (err) {
-          showPosterToast('⚠️ この環境では画像の直接コピーが制限されています。左の「ポスター画像を保存 (PNG)」をご利用ください。', true);
+          showPosterToast('⚠️ コピー非対応環境です。「画像を保存」をご利用ください。', true);
         }
       }, 'image/png');
     });
 
-    // Result Actions
     dom.decideWinnerBtn.addEventListener('click', () => {
       const winWord = battleState.fighters[battleState.winnerIdx].profile.word;
-      lockFinalDecision(winWord, '迷いを断ち切って決着！この勢いのまま行動しよう！', 'winner');
+      lockFinalDecision(winWord, '迷いを断ち切って決着！', 'winner');
     });
 
     dom.rematchBtn.addEventListener('click', () => {
@@ -4018,7 +4407,7 @@
         battleState.rematchWarned = true;
         dom.finalDecisionBox.classList.add('hidden');
         dom.rematchChallengeMsg.innerHTML =
-          `⚠️ ちょっと待って！本当に再戦しますか？<br />実は負けた「<span class="text-amber-300">${loseWord}</span>」を選びたいだけでは…？`;
+          `本当に再戦しますか？<br />実は負けた「<span class="text-amber-300">${loseWord}</span>」を選びたいのでは…？`;
         dom.rematchChallengeBox.classList.remove('hidden');
       } else {
         startBattle();
@@ -4029,17 +4418,19 @@
 
     dom.admitLoserBtn.addEventListener('click', () => {
       const loseWord = battleState.fighters[battleState.loserIdx].profile.word;
-      lockFinalDecision(loseWord, 'それで大正解！バトルを通じて本当の本音に気づけましたね。', 'loser');
+      lockFinalDecision(loseWord, 'バトルを通じて本当の本音に気づけましたね！', 'loser');
     });
 
     dom.pickLoserBtn.addEventListener('click', () => {
       const loseWord = battleState.fighters[battleState.loserIdx].profile.word;
-      lockFinalDecision(loseWord, 'それで大正解！バトルを通じて本当の本音に気づけましたね。', 'loser');
+      lockFinalDecision(loseWord, 'バトルを通じて本当の本音に気づけましたね！', 'loser');
     });
 
     dom.backEntryBtn.addEventListener('click', () => {
       clearTransientVFX();
       battleState.phase = 'entry';
+      tournament = null;
+      battleState.tournament = null;
       dom.resultScreen.classList.add('hidden');
       dom.resultScreen.classList.remove('flex');
       dom.posterModal.classList.add('hidden');
@@ -4047,6 +4438,12 @@
       dom.inspectToolbar.classList.add('hidden');
       dom.winnerStamp.classList.add('hidden');
       dom.peekArenaBtn.classList.add('hidden');
+      dom.skipMatchBtn.classList.add('hidden');
+      dom.tournamentResultPanel.classList.add('hidden');
+      dom.decideWinnerBtn.classList.remove('hidden');
+      dom.openPosterBtn.classList.remove('hidden');
+      dom.rematchBtn.classList.remove('hidden');
+      dom.pickLoserBtn.classList.remove('hidden');
       dom.entryScreen.classList.remove('hidden');
       camCtrl.mode = 'orbit';
       camCtrl.orbitAzimuth = 0;
@@ -4055,7 +4452,6 @@
       updateEntryPreviews(true);
     });
 
-    // Resize Handler
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camera.updateProjectionMatrix();
@@ -4063,7 +4459,6 @@
       resizeConfetti();
     });
 
-    // Main 60fps Render & Simulation Loop
     let lastTime = 0;
     let totalElapsed = 0;
 
@@ -4072,10 +4467,8 @@
       const rawDt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
       lastTime = now;
 
-      // Ambient slow arena motes rotation
       arenaMotes.rotation.y += rawDt * 0.04;
 
-      // Hitstop freezes simulation while keeping camera shake alive
       if (battleState.hitstopTimer > 0) {
         battleState.hitstopTimer = Math.max(0, battleState.hitstopTimer - rawDt);
         camCtrl.update(rawDt);
@@ -4084,6 +4477,7 @@
       }
 
       totalElapsed += rawDt;
+      const battleDt = tournament && tournament.pace === 'fast' ? rawDt * 1.8 : rawDt;
 
       if (battleState.phase === 'entry') {
         if (!camCtrl.dragging) {
@@ -4092,24 +4486,23 @@
         if (previewModels[0]) previewModels[0].update(rawDt, totalElapsed);
         if (previewModels[1]) previewModels[1].update(rawDt, totalElapsed);
       } else {
-        if (battleState.phase === 'intro') updateIntroSequence(rawDt);
-        else if (battleState.phase === 'battle') updateBattleLoop(rawDt);
-        else if (battleState.phase === 'ko') updateKOSequence(rawDt);
+        if (battleState.phase === 'intro') updateIntroSequence(battleDt);
+        else if (battleState.phase === 'battle') updateBattleLoop(battleDt);
+        else if (battleState.phase === 'ko') updateKOSequence(battleDt);
 
-        if (battleState.fighters[0]) battleState.fighters[0].model.update(rawDt, totalElapsed);
-        if (battleState.fighters[1]) battleState.fighters[1].model.update(rawDt, totalElapsed);
+        if (battleState.fighters[0]) battleState.fighters[0].model.update(battleDt, totalElapsed);
+        if (battleState.fighters[1]) battleState.fighters[1].model.update(battleDt, totalElapsed);
       }
 
-      updateTransientVFX(rawDt);
+      updateTransientVFX(battleDt);
       updateAndDrawConfetti(rawDt);
       camCtrl.update(rawDt);
       renderer.render(scene, camera);
     }
 
-    // Boot on window load
     window.onload = function () {
       resizeConfetti();
-      updateEntryPreviews(true);
+      setEntryMode('single');
       requestAnimationFrame(animate);
     };
   </script>
