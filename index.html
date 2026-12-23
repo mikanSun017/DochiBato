@@ -249,9 +249,53 @@
 
   <!-- Global Top-Right Sound Mute Button (Icon Only) -->
   <button id="mute-btn" type="button" title="音 ON" aria-label="サウンド切替"
-    class="fixed top-3 right-3 z-50 glass-panel rounded-full w-10 h-10 text-base font-bold text-slate-200 hover:text-white hover:border-sky-400/60 transition flex items-center justify-center">
+    class="fixed top-3 right-3 z-[70] glass-panel rounded-full w-10 h-10 text-base font-bold text-slate-200 hover:text-white hover:border-sky-400/60 transition flex items-center justify-center">
     <span id="mute-icon">🔊</span>
   </button>
+
+  <style>
+    #vs-cutin { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,.72); overflow: hidden; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: center; gap: 2.2vh; padding: 2vh 0; }
+    #vs-cutin[hidden] { display: none; }
+    .cut-band { height: clamp(46px, 12vh, 104px); display: flex; align-items: center; justify-content: center; white-space: nowrap;
+      font-weight: 900; font-style: italic; color: #fff; text-shadow: 3px 3px 0 rgba(0,0,0,.45);
+      width: 106%; margin-left: -3%; transform: translateX(-110%) skewY(-4deg); animation: cutin-a 1.6s cubic-bezier(.2,.8,.2,1) forwards; }
+    #vs-cutin-a { background: linear-gradient(90deg,#1d4ed8,#38bdf8); border-block: 3px solid #bae6fd; }
+    #vs-cutin-b { background: linear-gradient(90deg,#fb7185,#b91c1c); border-block: 3px solid #fecdd3; animation-name: cutin-b; animation-delay: .25s; transform: translateX(110%) skewY(-4deg); }
+    @keyframes cutin-a { 0% { transform: translateX(-110%) skewY(-4deg); } 22%, 100% { transform: translateX(0) skewY(-4deg); } }
+    @keyframes cutin-b { 0% { transform: translateX(110%) skewY(-4deg); } 22%, 100% { transform: translateX(0) skewY(-4deg); } }
+    .cut-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 8px; width: 100%; max-width: 720px; margin: 0 auto; }
+    .stat-card { border-radius: 14px; padding: 8px 9px; background: rgba(9,14,30,.9); border: 1px solid rgba(148,163,184,.3);
+      font-size: clamp(10px, 2.6vw, 12px); opacity: 0; animation: card-in .45s ease-out forwards; }
+    #stat-card-a { border-color: rgba(56,189,248,.55); transform: translateX(-24px); animation-name: card-in-l; animation-delay: .5s; }
+    #stat-card-b { border-color: rgba(251,113,133,.55); transform: translateX(24px); animation-name: card-in-r; animation-delay: .65s; }
+    @keyframes card-in-l { to { opacity: 1; transform: none; } }
+    @keyframes card-in-r { to { opacity: 1; transform: none; } }
+    .sc-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+    .sc-name { font-weight: 900; font-size: 1.25em; color: #fff; overflow-wrap: anywhere; }
+    .sc-chip { padding: 1px 6px; border-radius: 99px; background: #0f172a; border: 1px solid #334155; color: #cbd5e1; font-weight: 700; }
+    .sc-chip.fav { background: rgba(251,191,36,.2); border-color: rgba(251,191,36,.6); color: #fde68a; }
+    .sc-row { display: grid; grid-template-columns: 2.6em 1.6em 1fr 3em; align-items: center; gap: 4px; margin-bottom: 4px; }
+    .sc-row b { color: #94a3b8; font-family: Orbitron, sans-serif; font-size: .9em; }
+    .sc-row em { font-style: normal; font-weight: 900; text-align: center; }
+    .sc-row span { text-align: right; font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+    .sc-bar { height: 8px; border-radius: 99px; background: #020617; border: 1px solid #1e293b; overflow: hidden; }
+    .sc-bar i { display: block; height: 100%; border-radius: 99px; width: 0; transition: width .7s .8s ease-out; }
+    .sc-foot { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(51,65,85,.8); color: #7dd3fc; font-weight: 700; }
+    .sc-sp { margin-top: 4px; color: #fcd34d; font-weight: 900; overflow-wrap: anywhere; }
+    .rarity-UR { background: linear-gradient(120deg,#f472b6,#facc15,#38bdf8,#a855f7); color: #050814; }
+    .rarity-SSR { background: linear-gradient(135deg,#fef08a,#f59e0b 55%,#b45309); color: #050814; }
+    .rarity-SR { background: linear-gradient(135deg,#e9d5ff,#a855f7 60%,#6b21a8); color: #fff; }
+    .rarity-R-a { background: linear-gradient(135deg,#bae6fd,#0284c7); color: #fff; }
+    .rarity-R-b { background: linear-gradient(135deg,#fecdd3,#e11d48); color: #fff; }
+    .rarity-N { background: linear-gradient(135deg,#475569,#1e293b); color: #e2e8f0; }
+    .sc-badge { font: 900 .85em Orbitron, sans-serif; padding: 1px 6px; border-radius: 5px; }
+    .rank-Splus { color: #fde047; } .rank-S { color: #f472b6; } .rank-A { color: #38bdf8; } .rank-B { color: #34d399; } .rank-C { color: #94a3b8; }
+    @media (prefers-reduced-motion: reduce) { .cut-band, #vs-cutin-b, .stat-card { animation: none !important; transform: none !important; opacity: 1 !important; } .sc-bar i { transition: none; } }
+  </style>
+  <div id="impact-frame" hidden style="position:fixed;inset:0;z-index:45;background:#fff;mix-blend-mode:difference;pointer-events:none"></div>
+  <div id="vs-cutin" hidden><div id="vs-cutin-a" class="cut-band"></div><div id="vs-cutin-b" class="cut-band"></div>
+    <div class="cut-cards"><article id="stat-card-a" class="stat-card"></article><article id="stat-card-b" class="stat-card"></article></div></div>
 
   <!-- Tournament Digest Overlay -->
   <div id="tournament-digest-overlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 pointer-events-none">
@@ -299,11 +343,6 @@
           <input id="input-b" type="text" maxlength="12" value="ひるね" placeholder="選択肢 B"
             class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-400 focus:outline-none px-3 py-2 text-base sm:text-lg font-black text-white placeholder-slate-500 transition" />
         </div>
-      </div>
-
-      <div id="trait-row" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 -mt-1.5 mb-3.5 text-[11px] leading-snug" aria-live="polite">
-        <p id="trait-a" class="px-2 text-sky-200"></p>
-        <p id="trait-b" class="px-2 text-rose-200"></p>
       </div>
 
       <!-- Tournament Inputs -->
@@ -1143,7 +1182,7 @@
       }
 
       // KO crash + victory fanfare
-      playKOCrashAndFanfare() {
+      playKOCrash() {
         this.init();
         if (!this.ctx || this.muted) return;
         const now = this.ctx.currentTime;
@@ -1176,12 +1215,19 @@
         bg.connect(this.compressor);
         bass.start(now);
         bass.stop(now + 0.78);
+      }
+
+      // 勝利ファンファーレ（カメラが勝者へ向くタイミングで鳴らす）
+      playVictoryFanfare() {
+        this.init();
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
 
         const notes = [
-          { f: 523.25, t: 0.75, d: 0.14 },
-          { f: 659.25, t: 0.90, d: 0.14 },
-          { f: 783.99, t: 1.05, d: 0.14 },
-          { f: 1046.5, t: 1.22, d: 0.55 }
+          { f: 523.25, t: 0, d: 0.14 },
+          { f: 659.25, t: 0.15, d: 0.14 },
+          { f: 783.99, t: 0.30, d: 0.14 },
+          { f: 1046.5, t: 0.47, d: 0.55 }
         ];
         notes.forEach((n) => {
           const osc = this.ctx.createOscillator();
@@ -1976,6 +2022,9 @@
         this.lungeTimer = 0;
         this.lungeDuration = 0.46;
         this.recoilTimer = 0;
+        this.hitShakeAmp = 0;
+        this._jx = 0;
+        this._jy = 0;
 
         this._buildUnits();
       }
@@ -2075,6 +2124,26 @@
       triggerLunge(duration = 0.46) {
         this.lungeDuration = duration;
         this.lungeTimer = duration;
+      }
+
+      // ヒットストップ中の被弾振動（位置は次のupdateで元に戻る）
+      hitJitter() {
+        if (this.hitShakeAmp <= 0 || this.isShattered) return;
+        const jx = (Math.random() - 0.5) * 2 * this.hitShakeAmp;
+        const jy = (Math.random() - 0.5) * 1.2 * this.hitShakeAmp;
+        for (const u of this.units) {
+          if (u.broken) continue;
+          u.group.position.x += jx - this._jx;
+          u.group.position.y += jy - this._jy;
+        }
+        this._jx = jx;
+        this._jy = jy;
+      }
+
+      endHitJitter() {
+        this.hitShakeAmp = 0;
+        this._jx = 0;
+        this._jy = 0;
       }
 
       triggerRecoil() {
@@ -2283,18 +2352,35 @@
 
         if (!this.customPoseActive) {
           let lungeProgress = 0;
+          let stretch = 0;
           if (this.lungeTimer > 0) {
             this.lungeTimer = Math.max(0, this.lungeTimer - dt);
             const tNorm = 1 - this.lungeTimer / this.lungeDuration;
-            lungeProgress = tNorm < 0.38
-              ? Math.sin((tNorm / 0.38) * Math.PI * 0.5)
-              : Math.cos(((tNorm - 0.38) / 0.62) * Math.PI * 0.5);
+            if (tNorm < 0.2) {
+              // タメ：一度後ろへ引く
+              lungeProgress = -0.16 * Math.sin((tNorm / 0.2) * Math.PI * 0.5);
+            } else if (tNorm < 0.42) {
+              // 突進：一気に飛び出し、進行方向へ伸びる
+              const k = (tNorm - 0.2) / 0.22;
+              lungeProgress = -0.16 + 1.16 * k * k;
+              stretch = k;
+            } else {
+              // 戻り：行き過ぎてからバネのように定位置へ
+              const k = (tNorm - 0.42) / 0.58;
+              const c1 = 1.9, c3 = c1 + 1;
+              lungeProgress = 1 - (1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2));
+              stretch = Math.max(0, 1 - k * 4);
+            }
           }
+          let squash = 0;
 
           let recoilProgress = 0;
           if (this.recoilTimer > 0) {
             this.recoilTimer = Math.max(0, this.recoilTimer - dt);
             recoilProgress = Math.sin((this.recoilTimer / 0.26) * Math.PI);
+            // 被弾の瞬間に潰れ、弾性で戻る
+            const r = this.recoilTimer / 0.26;
+            squash = r * Math.cos((1 - r) * Math.PI * 2.5);
           }
 
           const count = this.units.length;
@@ -2323,7 +2409,11 @@
             const leanZ = -this.dir * (lungeProgress * 0.42 * whipLag - recoilProgress * 0.35) + strainTilt;
             const swayX = Math.sin(elapsed * 2.2 + i * 0.7) * 0.05;
             u.group.rotation.set(swayX, u.baseYaw, leanZ);
-            u.group.scale.setScalar(this.cheerScale);
+            u.group.scale.set(
+              this.cheerScale * (1 + 0.25 * stretch) * (1 - 0.28 * squash),
+              this.cheerScale * (1 - 0.18 * stretch) * (1 + 0.30 * squash),
+              this.cheerScale
+            );
 
             u.shadowMesh.position.set(u.group.position.x, 0.03, u.group.position.z);
             u.shadowMat.opacity = Math.max(0.05, 0.65 - (u.group.position.y - 1.2) * 0.05);
@@ -2736,22 +2826,6 @@
       const pA = buildFighterProfile(wordA, useDaily);
       const pB = buildFighterProfile(wordB, useDaily);
 
-      const describe = (p) => {
-        const has = (re) => p.chars.some((c) => re.test(c));
-        const why = [];
-        if (has(REGEX_KANJI)) why.push('漢字でHPと攻撃');
-        if (has(REGEX_HIRA)) why.push('ひらがなでHP');
-        if (has(REGEX_KATA)) why.push('カタカナで速さ');
-        if (has(REGEX_ALPHA)) why.push('英字で攻撃と速さ');
-        if (/[\u3099\u309a]/.test(p.word.normalize('NFD'))) why.push('濁点で攻撃');
-        const skills = p.passives.map((x) => `${x.name}（${x.desc}）`);
-        return [`${p.combatType}／${p.element}`, why.length ? `${why.join('、')}がアップ` : '', skills.join('、')]
-          .filter(Boolean).join('。');
-      };
-      document.getElementById('trait-row').classList.toggle('hidden', currentEntryMode === 'tournament');
-      document.getElementById('trait-a').textContent = dom.inputA.value.trim() ? describe(pA) : '';
-      document.getElementById('trait-b').textContent = dom.inputB.value.trim() ? describe(pB) : '';
-
       const rebuild = () => {
         if (battleState.phase !== 'entry') return;
         disposeActiveFighters();
@@ -3056,9 +3130,43 @@
       const winnerIdx = leftScore === rightScore
         ? (fnv1a32(left.word, right.word) % 2 ? 0 : 1)
         : leftScore > rightScore ? 0 : 1;
+      battleState.skipFx = true;
       triggerKO(winnerIdx);
       battleState.koTimer = 2.05;
       updateKOSequence(0);
+    }
+
+    // 能力値カード（ui.html の計算式と同じゲージ割合・ランク）
+    const STAT_RANGES = { hp: [1200, 3100], atk: [180, 620], spd: [30, 135] };
+    const ELEM_ICON = { '熱血': '🔥', '堅実': '🛡️', 'クール': '❄️' };
+    const PASSIVE_ICON = { bang: '💢', question: '❓', digit: '🎯', dash: '⚡', emoji: '🎉' };
+    const statPct = (v, [min, max]) => Math.max(8, Math.min(100, ((v - min) / (max - min)) * 100));
+    const statRank = (pct) =>
+      pct >= 86 ? ['S+', 'rank-Splus'] : pct >= 72 ? ['S', 'rank-S'] : pct >= 54 ? ['A', 'rank-A']
+        : pct >= 34 ? ['B', 'rank-B'] : ['C', 'rank-C'];
+
+    function renderStatCard(el, p, sideIdx, foe) {
+      const fav = getElementAdvantage(p.element, foe.element).mult > 1;
+      const rarityCls = p.rarity.key === 'R' ? (sideIdx === 0 ? 'rarity-R-a' : 'rarity-R-b') : `rarity-${p.rarity.key}`;
+      const grad = sideIdx === 0 ? 'linear-gradient(90deg,#3b82f6,#67e8f9)' : 'linear-gradient(90deg,#ef4444,#f9a8d4)';
+      const rows = [['HP', 'hp', p.maxHp], ['ATK', 'atk', p.atk], ['SPD', 'spd', p.spd]].map(([label, key, val]) => {
+        const pct = statPct(val, STAT_RANGES[key]);
+        const [rank, cls] = statRank(pct);
+        return `<div class="sc-row"><b>${label}</b><em class="${cls}">${rank}</em>
+          <div class="sc-bar"><i style="background:${grad}" data-w="${pct.toFixed(1)}"></i></div><span>${Math.round(val)}</span></div>`;
+      }).join('');
+      el.innerHTML = `
+        <div class="sc-head"><span class="sc-badge ${rarityCls}">${p.rarity.key}</span><span class="sc-name"></span>
+          <span class="sc-chip${fav ? ' fav' : ''}">${ELEM_ICON[p.element] || ''}${p.element}${fav ? '▲' : ''}</span><span>${p.condition.icon}</span></div>
+        ${rows}
+        <div class="sc-foot"><span>${p.combatType}</span>${p.passives.map((x) => `<span class="sc-chip" title="${x.name}：${x.desc}">${PASSIVE_ICON[x.key] || '✨'}</span>`).join('')}</div>
+        <div class="sc-sp">⚡ <span class="sc-sp-name"></span></div>`;
+      el.querySelector('.sc-name').textContent = p.word;
+      el.querySelector('.sc-sp-name').textContent = p.specialName; // 入力文字は textContent で安全に設定
+      // バーはカードが出た後に伸ばす
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el.querySelectorAll('.sc-bar i').forEach((bar) => { bar.style.width = `${bar.dataset.w}%`; });
+      }));
     }
 
     function startBattle() {
@@ -3123,6 +3231,7 @@
       battleState.turnCount = 0;
       battleState.matchTime = 0;
       battleState.actionLock = false;
+      battleState.attackSeq = null;
       battleState.hitstopTimer = 0;
       battleState.introTimer = 0;
       battleState.introStep = 0;
@@ -3142,7 +3251,7 @@
       dom.inspectToolbar.classList.add('hidden');
       dom.winnerStamp.classList.add('hidden');
       dom.peekArenaBtn.classList.add('hidden');
-      dom.skipMatchBtn.classList.remove('hidden');
+      dom.skipMatchBtn.classList.add('hidden'); // 戦闘が始まるまで出さない
       dom.rematchChallengeBox.classList.add('hidden');
       dom.finalDecisionBox.classList.add('hidden');
       dom.fightBanner.classList.add('hidden');
@@ -3158,6 +3267,19 @@
       dom.cheerBtnA.disabled = true;
       dom.cheerBtnB.disabled = true;
       dom.matchTimer.textContent = '00.0';
+
+      const cutin = document.getElementById('vs-cutin');
+      [['vs-cutin-a', pA.word], ['vs-cutin-b', pB.word]].forEach(([id, word]) => {
+        const el = document.getElementById(id);
+        el.textContent = word;
+        el.style.fontSize = `min(8vh, ${88 / Math.max(3, Array.from(word).length)}vw)`;
+      });
+      renderStatCard(document.getElementById('stat-card-a'), pA, 0, pB);
+      renderStatCard(document.getElementById('stat-card-b'), pB, 1, pA);
+      cutin.hidden = false;
+      cutin.onclick = () => { battleState.cutinTimer = 0.001; };
+      battleState.cutinTimer = 3.2; // カードを読む時間。タップで飛ばせる
+      sound.playSpecialRiser();
 
       populateBattleHUD();
       if (match) {
@@ -3183,6 +3305,12 @@
 
     // Streamlined Intro Sequence (Drop -> HUD Slam -> FIGHT! without Barcode Laser)
     function updateIntroSequence(dt) {
+      // カットイン中は落下演出を待たせる
+      if (battleState.cutinTimer > 0) {
+        battleState.cutinTimer -= dt;
+        if (battleState.cutinTimer <= 0) document.getElementById('vs-cutin').hidden = true;
+        return;
+      }
       battleState.introTimer += dt;
       const t = battleState.introTimer;
       const fA = battleState.fighters[0];
@@ -3220,6 +3348,7 @@
       if (t >= 1.25) {
         dom.fightBanner.classList.add('hidden');
         battleState.phase = 'battle';
+        dom.skipMatchBtn.classList.remove('hidden');
         dom.cheerBar.classList.remove('opacity-40');
         dom.cheerBtnA.disabled = false;
         dom.cheerBtnB.disabled = false;
@@ -3305,6 +3434,7 @@
           const brokenChar = defF.model.breakOnePart(atkF.model.getCenterWorldPos());
           sound.playPartBreak();
           battleState.hitstopTimer = 0.11;
+          defF.model.hitShakeAmp = 0.16;
           camCtrl.addShake(0.6, 0.75);
           if (brokenChar) {
             defF.brokenChars.push(brokenChar);
@@ -3317,10 +3447,12 @@
           sound.playSpecialBoom();
           camCtrl.addShake(0.65, 0.95);
           battleState.hitstopTimer = 0.095;
+          defF.model.hitShakeAmp = 0.14;
         } else {
           sound.playHit(isCrit);
           camCtrl.addShake(isCrit ? 0.45 : 0.22, isCrit ? 0.55 : 0.28);
           battleState.hitstopTimer = isCrit ? 0.09 : 0.05;
+          defF.model.hitShakeAmp = isCrit ? 0.12 : 0.07;
         }
         syncBattleBars();
         return { dodged: false, damage, ko: false, isCrit, elemLabel: elemInfo.label };
@@ -3346,24 +3478,31 @@
 
     function startNormalAttack(attackerIdx) {
       const atkF = battleState.fighters[attackerIdx];
-      const defF = battleState.fighters[1 - attackerIdx];
       battleState.actionLock = true;
       atkF.model.triggerLunge(0.56);
+      // 突進のピーク(0.235s)でヒット、0.66sで行動ロック解除。高速モードでも突進と同じ速さで進む
+      battleState.attackSeq = { idx: attackerIdx, t: 0, hit: false };
+    }
 
-      setTimeout(() => {
-        if (battleState.phase !== 'battle') return;
-        const res = applyDamage(attackerIdx, 1.0);
+    function updateAttackSeq(dt) {
+      const seq = battleState.attackSeq;
+      if (!seq) return;
+      seq.t += dt;
+      if (!seq.hit && seq.t >= 0.235) {
+        seq.hit = true;
+        const atkF = battleState.fighters[seq.idx];
+        const defF = battleState.fighters[1 - seq.idx];
+        const res = applyDamage(seq.idx, 1.0);
         if (!res.dodged && !res.ko && defF.breaksDone === 0) {
           const critTxt = res.isCrit ? '【会心】' : '';
           setTicker(`💥 ${atkF.profile.word} の体当たり！ ${critTxt}${res.damage}ダメージ！`);
         }
-      }, 200);
-
-      setTimeout(() => {
-        if (battleState.phase === 'battle') {
-          battleState.actionLock = false;
-        }
-      }, 660);
+        if (battleState.phase !== 'battle') { battleState.attackSeq = null; return; }
+      }
+      if (seq.t >= 0.66) {
+        battleState.attackSeq = null;
+        battleState.actionLock = false;
+      }
     }
 
     function startSpecialMove(attackerIdx) {
@@ -3609,6 +3748,8 @@
       battleState.matchTime += dt;
       dom.matchTimer.textContent = battleState.matchTime.toFixed(1).padStart(4, '0');
 
+      updateAttackSeq(dt);
+
       if (battleState.specialSeq) {
         updateSpecialChoreography(dt);
         return;
@@ -3694,7 +3835,12 @@
       battleState.koShatterDone = false;
       battleState.koSnapshotTaken = false;
       battleState.specialSeq = null;
+      battleState.attackSeq = null;
+      battleState.koFanfareDone = false;
       battleState.hitstopTimer = 0.16;
+      battleState.koReal = 0;
+      battleState.koSlow = !battleState.skipFx && !(tournament && tournament.pace === 'fast');
+      battleState.skipFx = false;
 
       const winF = battleState.fighters[winnerIdx];
       const loseF = battleState.fighters[1 - winnerIdx];
@@ -3704,7 +3850,23 @@
       dom.cheerBtnB.disabled = true;
       dom.cheerBar.classList.add('opacity-40');
 
-      sound.playKOCrashAndFanfare();
+      loseF.model.hitShakeAmp = 0.2;
+      if (battleState.koSlow) {
+        // 敗者へフィニッシュズーム
+        const lc = loseF.model.getCenterWorldPos();
+        camCtrl.mode = 'cinematic';
+        camCtrl.lerpSpeed = 9;
+        camCtrl.targetPos.set(lc.x * 0.85, 2.5, 7.2);
+        camCtrl.targetLook.set(lc.x, 1.9, 0);
+        camCtrl.targetRoll = 0;
+        // インパクトフレーム（白黒反転）。動きを抑える設定では出さない
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const frame = document.getElementById('impact-frame');
+          frame.hidden = false;
+          setTimeout(() => { frame.hidden = true; }, 110);
+        }
+      }
+      sound.playKOCrash();
       triggerScreenFlash();
       syncBattleBars();
       setTicker(`🏆 K.O.!! 勝者：${winF.profile.word}！（${loseF.profile.word} 粉砕）`);
@@ -3719,6 +3881,11 @@
         battleState.koShatterDone = true;
         loseF.model.shatterKO(winF.model.getCenterWorldPos());
         camCtrl.addShake(1.0, 1.25);
+      }
+
+      if (battleState.koTimer >= 0.72 && !battleState.koFanfareDone) {
+        battleState.koFanfareDone = true;
+        sound.playVictoryFanfare();
       }
 
       if (battleState.koTimer > 0.72 && battleState.koTimer < 1.95) {
@@ -4406,8 +4573,11 @@
       if (!battleState.rematchWarned) {
         battleState.rematchWarned = true;
         dom.finalDecisionBox.classList.add('hidden');
-        dom.rematchChallengeMsg.innerHTML =
-          `本当に再戦しますか？<br />実は負けた「<span class="text-amber-300">${loseWord}</span>」を選びたいのでは…？`;
+        dom.rematchChallengeMsg.textContent = '';
+        const hl = document.createElement('span');
+        hl.className = 'text-amber-300';
+        hl.textContent = loseWord;
+        dom.rematchChallengeMsg.append('本当に再戦しますか？', document.createElement('br'), '実は負けた「', hl, '」を選びたいのでは…？');
         dom.rematchChallengeBox.classList.remove('hidden');
       } else {
         startBattle();
@@ -4471,13 +4641,24 @@
 
       if (battleState.hitstopTimer > 0) {
         battleState.hitstopTimer = Math.max(0, battleState.hitstopTimer - rawDt);
+        for (const f of battleState.fighters || []) {
+          if (!f) continue;
+          if (battleState.hitstopTimer > 0) f.model.hitJitter();
+          else f.model.endHitJitter();
+        }
         camCtrl.update(rawDt);
         renderer.render(scene, camera);
         return;
       }
 
       totalElapsed += rawDt;
-      const battleDt = tournament && tournament.pace === 'fast' ? rawDt * 1.8 : rawDt;
+      let battleDt = tournament && tournament.pace === 'fast' ? rawDt * 1.8 : rawDt;
+      if (battleState.phase === 'ko' && battleState.koSlow) {
+        // フィニッシュのスロー：0.55秒は1/4速、その後0.35秒かけて通常速度へ
+        battleState.koReal = (battleState.koReal || 0) + rawDt;
+        const k = Math.min(1, Math.max(0, (battleState.koReal - 0.55) / 0.35));
+        battleDt *= 0.25 + 0.75 * k;
+      }
 
       if (battleState.phase === 'entry') {
         if (!camCtrl.dragging) {
